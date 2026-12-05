@@ -1,0 +1,72 @@
+# Dear December
+
+Anonymous Christmas letters, illustrated seals, and a globe of shared feelings. Built with Next.js, React, and private Vercel Blob storage.
+
+## Development
+
+Use Node 24 and npm:
+
+```sh
+npm ci
+npm test
+npm run build
+npm run dev
+```
+
+The page and fictional examples render without storage credentials. Sending and loading real letters require the private Blob store connected to the Vercel project. For local development, link to the existing PAi / dear-december project and use `vercel env pull .env.local`; never commit environment secrets.
+
+## Git deployment
+
+Repository: https://github.com/kristinyangpi/dear-december
+
+Vercel project: `dear-december` in the `PAi` team. Pushes to the production branch build the app through Vercel's Git integration. `vercel.json` selects Next.js, a clean npm install, and the San Francisco function region. Storage is connected in Vercel with a server-only environment variable.
+
+The original ChatGPT Sites deployment is a separate installation with its own Cloudflare D1 records. This Vercel deployment starts with separate storage; it does not delete or move records from the original.
+
+## Experience and privacy
+
+- Paper-textured stationery, self-hosted typewriter and handwriting fonts, optional typing audio.
+- Local drafts, 2,000-character letters, six illustrated sticker seals, six writer-selected feelings.
+- City selection or permission-based geolocation converted to a supported city in the browser. Exact coordinates are not sent to the server.
+- Draggable globe, readable letters, keyboard controls, responsive layouts, and reduced-motion support.
+- Fictional examples are labeled and are never written to shared storage.
+
+The application stores no author profiles, emails, IP addresses, or exact device coordinates. Published letter text and selected cities are readable by visitors who can access the website. Hosting infrastructure may retain its own operational logs. Vercel deployment protection controls who can visit the deployment; the application does not change that protection.
+
+## API and persistence
+
+- `GET /api/letters`: latest 300 anonymous letters.
+- `POST /api/letters`: `{ id, body, emotion, sticker, cityId }`, with validation and UUID-based idempotency.
+- `GET /api/tree`: latest 24 ornament instructions (letter ID, slot, color, animation pattern). Contains no letter text or location. Physical ESP32 firmware is a separate integration.
+
+Each letter is an immutable private JSON object. A recent-letter index uses conditional writes with ETags to avoid lost updates during concurrent submissions. Retries repair partial index writes and never duplicate or replace an accepted letter. Older canonical letters remain stored even when they leave the 300-letter display window. This storage layout is designed for a small installation, not a high-volume social network.
+
+Emotions are selected by the writer rather than inferred by AI. `npm test` covers concurrent submission, duplicate retries, partial-write recovery, and the bounded recent-letter window.
+
+## Assets
+
+Custom SVG artwork is authored for this project. Caveat, DM Sans, and Special Elite come from Google Fonts; license files are in `public/fonts/`. World land geometry is public-domain Natural Earth 1:110m land: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson.
+
+## Local AI prototype (this copy)
+
+This copy adds AI feeling detection and runs fully on your own computer.
+
+- `npm run dev`, then open http://127.0.0.1:3000.
+- When a writer clicks **Fold & seal**, `POST /api/emotion` reads the letter and pre-selects a feeling with a "suggested" badge. The writer can still pick another one.
+- Model: `SamLowe/roberta-base-go_emotions-onnx`, run locally with `@huggingface/transformers` (no API key). It was trained on GoEmotions, 58k Reddit comments labelled with 27 emotions + neutral. Those labels are grouped into the site's feelings in `app/api/emotion/route.ts` (`FEELING_OF`). The first request downloads the model (~125 MB) into `.model-cache/`.
+- Without `BLOB_READ_WRITE_TOKEN`, letters are saved as JSON files in `.local-data/` instead of Vercel Blob. Delete that folder to start over.
+
+### Photos and face emotions (this copy)
+- On the letter page, writers can add an optional holiday photo or postcard (resized in the browser to max 1200px JPEG).
+- **Face finding:** MediaPipe Face Detector (BlazeFace short range) runs in the browser. Its wasm and model live in `public/mediapipe/`, so no request goes to Google.
+- **Face emotions:** `POST /api/face-emotion` with `{ faces: [dataURL, ...] }` (small face crops, max 8). Uses `Xenova/facial_emotions_image_detection` (ViT, 7 expressions) through transformers.js, on this computer, no key. Returns each face's expression and feeling plus an overall feeling. Every expression maps to one of the tree's 4 LED colours: happy → joyful, surprise → hopeful, neutral → grateful, sad/fear/angry/disgust → homesick.
+- The suggested feeling blends 70% the letter's words and 30% the faces.
+- Photos are stored apart from letters (`photos/<id>.json`) and served at `GET /api/letters/<id>/photo`. The ESP32 `/api/tree` feed is unchanged.
+
+### Tree feed for the ESP32 (this copy)
+`GET /api/tree` is public, read-only, and needs no API key. Besides `ornaments`, it now returns:
+- `counts`: votes for joyful, grateful, homesick and hopeful over the latest 24 letters. Each letter gives 1 vote for its feeling, plus 1 vote for its photo's feeling (most common face feeling) when it has a photo with faces.
+- `topWhite`: true when joyful + grateful + hopeful are more than half of the votes.
+- Per ornament: `feeling` and `photoFeeling`.
+
+To let the ESP32 reach this computer, run `npm run dev:lan` (listens on the local network) and use `http://<your Mac IP>:3000/api/tree`. Find the IP with `ipconfig getifaddr en0`. The sketch is `../dear_december_tree/dear_december_tree.ino`.

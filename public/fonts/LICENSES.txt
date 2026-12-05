@@ -1,0 +1,23 @@
+font-0.ttf
+
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+Caveat
+
+http://scripts.sil.org/OFL
+
+font-4.ttf
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+DM Sans
+
+https://scripts.sil.org/OFL
+
+font-7.ttf
+
+Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved. Available under the Apache 2.0 licence.http://www.apache.org/licenses/LICENSE-2.0.html
+
+Special Elite
+
+http://www.apache.org/licenses/LICENSE-2.0

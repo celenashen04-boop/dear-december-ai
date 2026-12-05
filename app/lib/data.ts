@@ -1,0 +1,50 @@
+export const emotions = [
+  { id: 'hopeful', label: 'Hopeful', color: '#b99543', pattern: 'twinkle' },
+  { id: 'joyful', label: 'Joyful', color: '#bf7460', pattern: 'bloom' },
+  { id: 'grateful', label: 'Grateful', color: '#7c8d68', pattern: 'breathe' },
+  { id: 'homesick', label: 'Homesick', color: '#738eaa', pattern: 'slow-fade' },
+  { id: 'tender', label: 'Tender', color: '#ae828f', pattern: 'pulse' },
+  { id: 'mixed', label: 'A little of everything', color: '#9b8d7d', pattern: 'shimmer' },
+] as const;
+export const stickers = [
+  { id: 'bow', label: 'Christmas bow' }, { id: 'holly', label: 'Little holly' },
+  { id: 'star', label: 'Wish upon a star' }, { id: 'tree', label: 'Evergreen tree' },
+  { id: 'heart', label: 'A little love' }, { id: 'orange', label: 'Winter orange' },
+] as const;
+export const cities = [
+  ['berkeley','Berkeley','California',37.87,-122.27], ['san-francisco','San Francisco','California',37.77,-122.42],
+  ['los-angeles','Los Angeles','California',34.05,-118.24], ['seattle','Seattle','United States',47.61,-122.33],
+  ['new-york','New York','United States',40.71,-74.01], ['chicago','Chicago','United States',41.88,-87.63],
+  ['austin','Austin','United States',30.27,-97.74], ['boston','Boston','United States',42.36,-71.06],
+  ['honolulu','Honolulu','Hawaii',21.31,-157.86], ['vancouver','Vancouver','Canada',49.28,-123.12],
+  ['toronto','Toronto','Canada',43.65,-79.38], ['mexico-city','Mexico City','Mexico',19.43,-99.13],
+  ['bogota','Bogotá','Colombia',4.71,-74.07], ['lima','Lima','Peru',-12.05,-77.04],
+  ['sao-paulo','São Paulo','Brazil',-23.55,-46.63], ['buenos-aires','Buenos Aires','Argentina',-34.60,-58.38],
+  ['london','London','United Kingdom',51.51,-.13], ['paris','Paris','France',48.86,2.35],
+  ['berlin','Berlin','Germany',52.52,13.41], ['amsterdam','Amsterdam','Netherlands',52.37,4.90],
+  ['stockholm','Stockholm','Sweden',59.33,18.07], ['oslo','Oslo','Norway',59.91,10.75],
+  ['madrid','Madrid','Spain',40.42,-3.70], ['lisbon','Lisbon','Portugal',38.72,-9.14],
+  ['rome','Rome','Italy',41.90,12.50], ['warsaw','Warsaw','Poland',52.23,21.01],
+  ['kyiv','Kyiv','Ukraine',50.45,30.52], ['istanbul','Istanbul','Türkiye',41.01,28.98],
+  ['cairo','Cairo','Egypt',30.04,31.24], ['nairobi','Nairobi','Kenya',-1.29,36.82],
+  ['lagos','Lagos','Nigeria',6.52,3.38], ['cape-town','Cape Town','South Africa',-33.93,18.42],
+  ['dubai','Dubai','United Arab Emirates',25.20,55.27], ['mumbai','Mumbai','India',19.08,72.88],
+  ['delhi','New Delhi','India',28.61,77.21], ['dhaka','Dhaka','Bangladesh',23.81,90.41],
+  ['bangkok','Bangkok','Thailand',13.76,100.50], ['singapore','Singapore','Singapore',1.35,103.82],
+  ['kuala-lumpur','Kuala Lumpur','Malaysia',3.14,101.69], ['jakarta','Jakarta','Indonesia',-6.21,106.85],
+  ['manila','Manila','Philippines',14.60,120.98], ['ho-chi-minh','Ho Chi Minh City','Vietnam',10.82,106.63],
+  ['taipei','Taipei','Taiwan',25.03,121.57], ['taichung','Taichung','Taiwan',24.15,120.67],
+  ['kaohsiung','Kaohsiung','Taiwan',22.63,120.30], ['hong-kong','Hong Kong','Hong Kong',22.32,114.17],
+  ['shanghai','Shanghai','China',31.23,121.47], ['beijing','Beijing','China',39.90,116.41],
+  ['seoul','Seoul','South Korea',37.57,126.98], ['tokyo','Tokyo','Japan',35.68,139.69],
+  ['osaka','Osaka','Japan',34.69,135.50], ['sydney','Sydney','Australia',-33.87,151.21],
+  ['melbourne','Melbourne','Australia',-37.81,144.96], ['auckland','Auckland','New Zealand',-36.85,174.76],
+].map(([id,name,country,lat,lng]) => ({id:String(id),name:String(name),country:String(country),lat:Number(lat),lng:Number(lng)}));
+export type Letter = {id:string;body:string;emotion:string;sticker:string;cityId:string;createdAt:number;photo?:boolean;faces?:string[]};
+export const sampleLetters: Letter[] = [
+  {id:'example-taipei',body:'This year, I am finally coming home. I keep thinking about the sound of everyone talking over each other at dinner. Save me a seat. And maybe a second helping.',emotion:'joyful',sticker:'bow',cityId:'taipei',createdAt:0},
+  {id:'example-london',body:'The little things feel like the big things this December. A warm kitchen, a familiar song, a friend who calls just to say hello. I hope I remember to notice them.',emotion:'grateful',sticker:'holly',cityId:'london',createdAt:0},
+  {id:'example-berkeley',body:'My first Christmas far from home. I am learning that you can love the place you are in and still miss the place you came from. Sending a little light across the ocean.',emotion:'homesick',sticker:'star',cityId:'berkeley',createdAt:0},
+  {id:'example-sydney',body:'To whoever needs to hear it: you do not have to have everything figured out by the end of the year. There is still so much good ahead of us.',emotion:'hopeful',sticker:'heart',cityId:'sydney',createdAt:0},
+  {id:'example-new-york',body:'Some people are missing from our table this year. I am keeping their stories close, and making their favorite cookies. Love always finds a way to stay.',emotion:'tender',sticker:'orange',cityId:'new-york',createdAt:0},
+];

@@ -1,0 +1,33 @@
+import { letterStore, photoStore } from '@/db';
+import { cities, emotions, stickers } from '@/app/lib/data';
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+export const maxDuration = 30;
+export async function GET() {
+  try {
+    const rows = await letterStore.recent();
+    return Response.json({ letters: rows }, {headers:{'Cache-Control':'no-store'}});
+  } catch { return Response.json({error:'The post is taking a little longer. Please try again.'},{status:503}); }
+}
+export async function POST(request:Request) {
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) return Response.json({error:'Please send your letter from this website.'},{status:403});
+  if (Number(request.headers.get('content-length')) > 640000) return Response.json({error:'This letter is a little too long.'},{status:413});
+  let data;
+  try { const raw = await request.text(); if(raw.length > 620000) return Response.json({error:'This letter is a little too long.'},{status:413}); data = JSON.parse(raw); }
+  catch { return Response.json({error:'Please check your letter and try again.'},{status:400}); }
+  if (!data || typeof data.body !== 'string' || data.body.trim().length < 10 || data.body.length > 2000 ||
+      !cities.some(c=>c.id===data.cityId) || !emotions.some(e=>e.id===data.emotion) || !stickers.some(s=>s.id===data.sticker) ||
+      typeof data.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(data.id))
+    return Response.json({error:'Please add your letter, feeling, sticker, and a city.'},{status:400});
+  const photo = data.photo == null ? null : String(data.photo);
+  if (photo && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo) || photo.length > 600000))
+    return Response.json({error:'That photo could not be attached. Try a smaller JPEG or PNG.'},{status:400});
+  const faces = Array.isArray(data.faces) ? data.faces.filter((f:unknown)=>typeof f==='string' && /^[a-z]{3,10}$/.test(f)).slice(0,8) : [];
+  try {
+    if (photo) await photoStore.save(data.id, photo);
+    const letter = {id:data.id,body:data.body.trim(),emotion:data.emotion,sticker:data.sticker,cityId:data.cityId,createdAt:Date.now(),...(photo?{photo:true,faces}:{})};
+    const saved = await letterStore.save(letter);
+    return Response.json({letter:saved},{status:201});
+  } catch { return Response.json({error:'Your letter could not be sent yet. Your draft is still here; please try again.'},{status:503}); }
+}

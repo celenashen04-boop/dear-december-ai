@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feather Tree Wiring + Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday maker sheet, friendly and exact
+   IDEA the student's Fritzing breadboard, with every ornament cable plugged straight into its Feather pin
+   PICTURE five ornaments above, cables with inline resistors, Feather on a small breadboard below
+   COLOUR white bench (night: graphite), ivory breadboard, black Feather, LED colours, orange accent
+   TYPE Rubik, Plex Mono for hole names and code
+   LAYOUT title, full-width drawing, then hole table beside per-ornament circuit and code */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141619);--ink:light-dark(#1b1d21,#eceef1);--mute:light-dark(#5c636e,#a3abb6);--line:light-dark(#e3e5e8,#2a2e34);--bench:light-dark(#f3f4f5,#1c1f23);--acc:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{color:var(--mute)}
+.stage{background:var(--bench);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:18px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#bb{display:block;width:100%;min-width:720px;height:auto}
+#bb text{font-family:Rubik,system-ui,sans-serif;font-size:13px}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+code,.h{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.h{background:color-mix(in srgb,var(--acc) 14%,transparent);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.lower{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+pre{overflow-x:auto;background:var(--bench);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;margin:0}
+.cp{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+button{font:500 15px Rubik,system-ui,sans-serif;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+ol{padding-left:1.3em;margin:0}
+ol li{margin-bottom:8px;max-width:66ch}
+.steps li code{white-space:nowrap}.feel td:first-child{white-space:nowrap}.note{border-left:3px solid var(--acc);padding:4px 0 4px 12px;color:var(--mute)}
+.mini{background:var(--bench);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0 16px}
+.mini svg{display:block;width:100%;height:auto;color:var(--ink)}
+.mini svg text{font-family:Rubik,system-ui,sans-serif;font-size:13px;fill:currentColor}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>Four ornaments and a top orb, plugged straight into the Feather</h1>
+<p class="lead">Each ornament cable carries its own resistor, so nothing else sits on the breadboard. The coloured (+) wire goes into row j of its pin's column; every black (−) wire goes into the top − rail. Seven pins, all on the Feather's top header.</p>
+<div class="stage scroll"><svg id="bb" viewBox="0 0 980 600" role="img" aria-label="Five ornaments above a small breadboard. Each ornament's coloured wire passes through a 220 ohm resistor into row j of a Feather pin column: LED 1 to pin 13, LED 2 to 27, LED 3 to 33, LED 4 to SCL (22). The 4-leg top orb's red, green and blue legs go to pins 14, 32 and 15. All black wires go to the top minus rail, which links to the Feather GND."></svg></div>
+<p class="hint">On a phone, swipe the drawing sideways.</p>
+</div>
+</section>
+
+<section class="band lower">
+<div class="wrap two">
+<div>
+<h2>Where every wire goes</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Light</th><th>Feather pin</th><th>Coloured wire + resistor into</th><th>Black wire into</th></tr></thead>
+<tbody id="holes"></tbody>
+</table>
+</div>
+<h2 style="margin-top:26px">Build order</h2>
+<ol>
+<li>Feather on the breadboard as in your Fritzing file. Wire <span class="h">GND</span> (<span class="h">7b</span>) to the bottom − rail, and keep the brown loop that links the bottom and top − rails.</li>
+<li>For each single-colour LED: solder red to the long leg and black to the short leg, heat-shrink each leg separately.</li>
+<li>For the top orb's 4-leg LED: black on the longest leg, then one wire each on R, G and B (label them).</li>
+<li>At the breadboard end, solder a 220 Ω resistor onto every coloured wire. Heat-shrink the joint and leave one resistor leg bare.</li>
+<li>Plug each resistor leg into row j of its pin's column, and every black wire into the top − rail.</li>
+<li>Upload the test code. Every ornament should light; the top orb should look white.</li>
+</ol>
+</div>
+<div>
+<h2>One ornament, as a circuit</h2>
+<div class="mini"><svg viewBox="0 0 460 120" role="img" aria-label="Feather pin, then 220 ohm resistor, then LED long leg; LED short leg goes to the minus rail, which is GND.">
+<g fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="38" width="84" height="40" rx="6"/><path d="M94 58 H140 M190 58 H250 M290 58 H350 M350 58 V96"/><rect x="140" y="48" width="50" height="20" rx="3"/><path d="M250 44 V72 L286 58 Z" fill="var(--acc)" stroke="currentColor"/><path d="M290 44 V72"/><path d="M336 96 H364 M341 102 H359 M346 108 H354"/></g>
+<text x="52" y="63" text-anchor="middle">pin</text><text x="165" y="40" text-anchor="middle">220 Ω</text><text x="250" y="34" text-anchor="middle">+ long</text><text x="302" y="34" text-anchor="middle">− short</text><text x="372" y="100">− rail (GND)</text>
+</svg></div>
+<p>The 4-leg LED is three of these sharing one − leg: R, G and B each get their own pin and their own resistor.</p>
+<div class="cp"><b>Test code: everything on</b><button type="button" class="copy" data-for="code">Copy</button></div>
+<pre id="code">// 4 single LEDs + 4-leg RGB top orb, all on
+const int LEDS[] = {13, 27, 33, 22};   // LED 1-4 (22 = SCL)
+const int TOP_R = 14, TOP_G = 32, TOP_B = 15;
+
+void setup() {
+  for (int p : LEDS) { pinMode(p, OUTPUT); digitalWrite(p, HIGH); }
+  for (int p : {TOP_R, TOP_G, TOP_B}) { pinMode(p, OUTPUT); digitalWrite(p, HIGH); }
+}
+
+void loop() {}</pre>
+<p style="margin-top:12px">Top orb looks pink? Red is the strongest colour; in the emotion sketch run it lower, e.g. <code>ledcWrite(TOP_R, 60)</code>. A dead pin can move to the bottom header: A0 = 26, A1 = 25, A5 = 4, or 21 (plug into row a).</p>
+</div>
+</div>
+</section>
+
+<section class="band lower">
+<div class="wrap two">
+<div>
+<h2>Connect the tree to the website</h2>
+<p>The tree reads <code>GET /api/tree</code> from the Dear December site every 10 seconds. <b>No API key</b>: the feed is public and read-only.</p>
+<div class="scroll"><table class="feel">
+<thead><tr><th>Feeling</th><th>LED</th><th>Comes from</th></tr></thead>
+<tbody>
+<tr><td><span class="dot" style="background:#bf7460"></span>Joyful</td><td>13</td><td>letters marked joyful, happy faces</td></tr>
+<tr><td><span class="dot" style="background:#7c8d68"></span>Grateful</td><td>27</td><td>letters marked grateful, calm (neutral) faces</td></tr>
+<tr><td><span class="dot" style="background:#738eaa"></span>Homesick</td><td>33</td><td>letters marked homesick, sad / fearful / angry faces</td></tr>
+<tr><td><span class="dot" style="background:#b99543"></span>Hopeful</td><td>SCL 22</td><td>letters marked hopeful, surprised faces</td></tr>
+<tr><td><span class="dot" style="background:#fff"></span>Top orb</td><td>14, 32, 15</td><td>white when joyful + grateful + hopeful are over half</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">Each of the latest 24 letters gives 1 vote for its feeling, plus 1 vote for its photo's feeling when the photo has faces. An LED gets brighter the bigger its share.</p>
+<h2 style="margin-top:26px">Steps</h2>
+<ol class="steps">
+<li>Arduino IDE: install the <b>esp32 by Espressif</b> board package (3.x or newer) and the <b>ArduinoJson</b> library (v7) from the Library Manager.</li>
+<li>Put the Mac and the Feather on the same <b>2.4 GHz</b> Wi-Fi. A phone hotspot is easiest; campus Wi-Fi often blocks device-to-device traffic.</li>
+<li>Find the Mac's IP: <code>ipconfig getifaddr en0</code>.</li>
+<li>In the website folder run <code>npm run dev:lan</code> (the site listens on the network, port 3000). Allow incoming connections for node if macOS asks.</li>
+<li>Check from a phone on the same Wi-Fi: <code>http://&lt;IP&gt;:3000/api/tree</code> should show JSON with <code>counts</code>.</li>
+<li>In the sketch set <code>WIFI_NAME</code>, <code>WIFI_PASS</code> and <code>API_URL</code>, choose board <b>Adafruit ESP32 Feather</b>, and upload.</li>
+<li>Open Serial Monitor at 115200. Each line shows the counts and whether the top is white.</li>
+</ol>
+<p class="note" style="margin-top:14px">The live site <code>https://dear-december-delta.vercel.app/api/tree</code> works too, but it has no photos and no <code>counts</code> yet until this version is deployed. While <code>dev:lan</code> runs, anyone on that Wi-Fi can open the site, so stop it when you are done.</p>
+</div>
+<div>
+<div class="cp" style="margin-top:0"><b>Arduino IDE sketch: dear_december_tree.ino</b><button type="button" class="copy" data-for="ino">Copy</button></div>
+<pre id="ino">/* Dear December tree: Adafruit Feather HUZZAH32 (ESP32)
+ *
+ * Reads GET /api/tree from the Dear December site every 10 seconds.
+ * No API key: /api/tree is public and read-only.
+ *
+ * The site counts each of the latest 24 letters twice:
+ *   - the letter&#x27;s feeling (chosen by the writer, suggested from their words + photo)
+ *   - the photo&#x27;s feeling (what most faces in the photo look like), when there is one
+ * and sends the totals in &quot;counts&quot;.
+ *
+ * Each LED glows brighter the bigger its share of those votes.
+ * The top orb turns white when joyful + grateful + hopeful are more than half (&quot;topWhite&quot;).
+ *
+ * Wiring (see feather-tree-wiring.html):
+ *   LED 13 joyful #bf7460   LED 27 grateful #7c8d68
+ *   LED 33 homesick #738eaa LED 22 (SCL) hopeful #b99543
+ *   Top RGB orb: R 14, G 32, B 15. Every LED has a 220 ohm resistor.
+ *
+ * Libraries: ArduinoJson v7 (Library Manager). Board package: esp32 by Espressif 3.x or newer.
+ */
+#include &lt;WiFi.h&gt;
+#include &lt;WiFiClient.h&gt;
+#include &lt;WiFiClientSecure.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;ArduinoJson.h&gt;
+
+// ---- Change these ----
+const char* WIFI_NAME = &quot;your-hotspot&quot;;      // 2.4 GHz network; phone hotspot works best
+const char* WIFI_PASS = &quot;your-password&quot;;
+// Local prototype (photos + AI): your Mac&#x27;s IP while running `npm run dev:lan`, e.g. http://10.44.19.244:3000/api/tree
+// Live site (letters only, no photos):  https://dear-december-delta.vercel.app/api/tree
+const char* API_URL   = &quot;http://YOUR-MAC-IP:3000/api/tree&quot;;
+// -----------------------
+
+const int PIN_JOYFUL = 13, PIN_GRATEFUL = 27, PIN_HOMESICK = 33, PIN_HOPEFUL = 22;
+const int TOP_R = 14, TOP_G = 32, TOP_B = 15;
+const int GLOW = 12;    // faint glow so an ornament with 0 votes isn&#x27;t fully dark
+
+void setLed(int pin, float share) { ledcWrite(pin, GLOW + (int)((255 - GLOW) * share)); }
+
+void showTree(float joyful, float grateful, float homesick, float hopeful, bool topWhite) {
+  float total = joyful + grateful + homesick + hopeful;
+  if (total &lt; 1) total = 1;
+  setLed(PIN_JOYFUL,   joyful   / total);
+  setLed(PIN_GRATEFUL, grateful / total);
+  setLed(PIN_HOMESICK, homesick / total);
+  setLed(PIN_HOPEFUL,  hopeful  / total);
+  ledcWrite(TOP_R, topWhite ? 60  : 0);   // red runs lower so the mix looks white
+  ledcWrite(TOP_G, topWhite ? 255 : 0);
+  ledcWrite(TOP_B, topWhite ? 255 : 0);
+  Serial.printf(&quot;joyful %.0f  grateful %.0f  homesick %.0f  hopeful %.0f  top %s\n&quot;,
+                joyful, grateful, homesick, hopeful, topWhite ? &quot;WHITE&quot; : &quot;off&quot;);
+}
+
+void fetchAndShow() {
+  HTTPClient http;
+  WiFiClient plain;
+  WiFiClientSecure secure;
+  bool https = strncmp(API_URL, &quot;https&quot;, 5) == 0;
+  if (https) { secure.setInsecure(); http.begin(secure, API_URL); }   // skip certificate check (fine for a class prototype)
+  else       { http.begin(plain, API_URL); }
+  http.setTimeout(15000);
+
+  int code = http.GET();
+  if (code == 200) {
+    // Only keep the parts the tree needs, so the 24 ornaments don&#x27;t fill memory.
+    JsonDocument filter;
+    filter[&quot;counts&quot;] = true;
+    filter[&quot;topWhite&quot;] = true;
+    JsonDocument doc;
+    DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
+    if (err) {
+      Serial.printf(&quot;JSON error: %s\n&quot;, err.c_str());
+    } else if (doc[&quot;counts&quot;].isNull()) {
+      // Older site without counts (e.g. the live site before this update): fall back to nothing lit.
+      Serial.println(&quot;No \&quot;counts\&quot; in the reply. Is API_URL pointing at the updated site?&quot;);
+    } else {
+      JsonObject c = doc[&quot;counts&quot;];
+      showTree(c[&quot;joyful&quot;] | 0, c[&quot;grateful&quot;] | 0, c[&quot;homesick&quot;] | 0, c[&quot;hopeful&quot;] | 0, doc[&quot;topWhite&quot;] | false);
+    }
+  } else {
+    Serial.printf(&quot;HTTP error %d (%s)\n&quot;, code, http.errorToString(code).c_str());
+  }
+  http.end();
+}
+
+void setup() {
+  Serial.begin(115200);
+  for (int p : {PIN_JOYFUL, PIN_GRATEFUL, PIN_HOMESICK, PIN_HOPEFUL, TOP_R, TOP_G, TOP_B})
+    ledcAttach(p, 5000, 8);
+  showTree(0, 0, 0, 0, false);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_NAME, WIFI_PASS);
+  Serial.print(&quot;Connecting to Wi-Fi&quot;);
+  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print(&quot;.&quot;); }
+  Serial.printf(&quot; connected! Tree IP %s\n&quot;, WiFi.localIP().toString().c_str());
+}
+
+void loop() {
+  if (WiFi.status() != WL_CONNECTED) WiFi.reconnect();
+  else fetchAndShow();
+  delay(10000);
+}
+</pre>
+</div>
+</div>
+</section>
+
+<script>
+{
+const P=22,BY=230;
+const X=c=>170+(c-1)*P;
+const R={J:BY+62,I:BY+82,H:BY+102,G:BY+122,F:BY+142,E:BY+192,D:BY+212,C:BY+232,B:BY+252,A:BY+272};
+const TM=BY+12,TP=BY+30,BM=BY+304,BP=BY+322;
+const OY=92;
+const L=[
+ {n:'LED 1',sub:'pin 13 · joyful',col:'#ff3b30',x:110,w:[{pc:11,pin:13,c:'#e0322c'}],g:9},
+ {n:'LED 2',sub:'pin 27 · grateful',col:'#27c25a',x:260,w:[{pc:13,pin:27,c:'#e0322c'}],g:10},
+ {n:'LED 3',sub:'pin 33 · homesick',col:'#2f7bff',x:410,w:[{pc:14,pin:33,c:'#e0322c'}],g:12},
+ {n:'Top orb (4 legs)',sub:'14, 32, 15 · white = warm',col:'#ffffff',x:600,top:true,w:[{pc:17,pin:14,c:'#e0322c',l:'R'},{pc:16,pin:32,c:'#27c25a',l:'G'},{pc:15,pin:15,c:'#2f7bff',l:'B'}],g:21},
+ {n:'LED 4',sub:'SCL (22) · hopeful',col:'#ffc83d',x:820,w:[{pc:18,pin:22,c:'#e0322c'}],g:23}
+];
+const cable=(x1,y1,x2,y2,col)=>{const d=`M${x1} ${y1} C${x1} ${y1+70} ${x2} ${y2-90} ${x2} ${y2}`;return `<path d="${d}" fill="none" stroke="#0005" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`};
+const resV=(x,y)=>`<rect x="${x-5}" y="${y-13}" width="10" height="26" rx="5" fill="#e9d3a4" stroke="#b59c6b"/>${['#d22','#d22','#7a4a1e'].map((c,i)=>`<rect x="${x-5}" y="${y-9+i*5}" width="10" height="3" fill="${c}"/>`).join('')}<rect x="${x-5}" y="${y+7}" width="10" height="3" fill="#c9a227"/>`;
+const end=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="#0007"/>`;
+const gw=(d,c)=>`<path d="${d}" fill="none" stroke="#0005" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+
+let s='';
+s+=`<rect x="140" y="${BY}" width="690" height="340" rx="8" fill="#f6f5f1" stroke="#c9c7c0"/><rect x="140" y="${BY+157}" width="690" height="20" fill="#e4e2db"/>`;
+for(const [y,c] of [[TM-9,'#2f6fd6'],[TP+9,'#e0322c'],[BM-9,'#2f6fd6'],[BP+9,'#e0322c']])s+=`<line x1="155" y1="${y}" x2="815" y2="${y}" stroke="${c}" stroke-width="2"/>`;
+for(let c=1;c<=30;c++)for(const y of [...Object.values(R),TM,TP,BM,BP])s+=`<rect x="${X(c)-3}" y="${y-3}" width="6" height="6" rx="1" fill="#55575c"/>`;
+s+=`<text x="150" y="${TM+4}" text-anchor="middle" fill="#2f6fd6" font-weight="700">−</text><text x="150" y="${TP+4}" text-anchor="middle" fill="#e0322c" font-weight="700">+</text><text x="150" y="${BM+4}" text-anchor="middle" fill="#2f6fd6" font-weight="700">−</text><text x="150" y="${BP+4}" text-anchor="middle" fill="#e0322c" font-weight="700">+</text>`;
+s+=Object.keys(R).map(r=>`<text x="${X(30)+16}" y="${R[r]+4}" text-anchor="middle" fill="#8a8c90">${r.toLowerCase()}</text>`).join('');
+const TOP={8:'BAT',9:'EN',10:'USB',11:'13',12:'12',13:'27',14:'33',15:'15',16:'32',17:'14',18:'SCL',19:'SDA'};
+const BOT={4:'RST',5:'3V',6:'NC',7:'GND',8:'A0',9:'A1',10:'A2',11:'A3',12:'A4',13:'A5'};
+const used=['13','27','33','15','32','14','SCL','GND'];
+s+=`<rect x="${X(2)-15}" y="${R.I-14}" width="${X(20)-X(2)+30}" height="${R.C-R.I+28}" rx="16" fill="#18191c" stroke="#000"/><circle cx="${X(2)+4}" cy="${R.I+6}" r="10" fill="#cfd3d8" stroke="#888"/><circle cx="${X(2)+4}" cy="${R.C-6}" r="10" fill="#cfd3d8" stroke="#888"/><rect x="${X(2)-24}" y="${R.F+20}" width="34" height="30" rx="3" fill="#c7ccd2" stroke="#777"/><text x="${X(2)+30}" y="${R.F+40}" fill="#cfd3d8">USB</text>
+<rect x="${X(11)-8}" y="${R.H+38}" width="${X(19)-X(11)+16}" height="60" rx="3" fill="#dfe2e6" stroke="#9aa0a6"/><text x="${(X(11)+X(19))/2}" y="${R.H+73}" text-anchor="middle" fill="#555">ESP32 module</text><text x="${X(6)}" y="${R.H+20}" text-anchor="middle" fill="#fff" font-weight="500">HUZZAH32</text>`;
+for(const [c,l] of Object.entries(TOP)){const x=X(+c),u=used.includes(l);s+=`<circle cx="${x}" cy="${R.I}" r="5" fill="#d9b44a"/><text transform="translate(${x+4} ${R.I+12}) rotate(90)" fill="${u?'#ffd166':'#9aa0a6'}" font-weight="${u?700:400}">${l}</text>`}
+for(let c=4;c<=19;c++){const x=X(c),l=BOT[c];s+=`<circle cx="${x}" cy="${R.C}" r="5" fill="#d9b44a"/>${l?`<text transform="translate(${x+4} ${R.C-12}) rotate(-90)" fill="${used.includes(l)?'#ffd166':'#9aa0a6'}" font-weight="${used.includes(l)?700:400}">${l}</text>`:''}`}
+s+=gw(`M${X(7)} ${R.B} C${X(7)+20} ${R.B+20} ${X(7)+20} ${BM-10} ${X(7)} ${BM}`,'#8b4513')+end(X(7),R.B,'#8b4513')+end(X(7),BM,'#8b4513');
+s+=gw(`M${X(1)} ${TM} C95 ${TM+60} 95 ${BM-60} ${X(1)} ${BM}`,'#8b4513')+end(X(1),TM,'#8b4513')+end(X(1),BM,'#8b4513');
+s+=`<text x="${X(7)+28}" y="${BM-14}" fill="#5c636e">GND</text>`;
+for(const o of L){
+ const n=o.w.length;
+ o.w.forEach((w,i)=>{const sx=o.x-14+i*8-(n>1?6:0),tx=X(w.pc);
+  s+=cable(sx,OY+38,tx,R.J-34,w.c)+`<path d="M${tx} ${R.J-21} V${R.J}" stroke="#9aa0a6" stroke-width="2.5"/>`+resV(tx,R.J-34)+end(tx,R.J,'#9aa0a6')});
+ const gx=o.x+12,tg=X(o.g);
+ s+=cable(gx,OY+38,tg,TM,'#2a2a2a')+end(tg,TM,'#2a2a2a');
+}
+for(const o of L){
+ const r=o.top?26:20;
+ s+=`<line x1="${o.x}" y1="${OY-r-14}" x2="${o.x}" y2="${OY-r}" stroke="#8a8f98" stroke-width="3"/><circle cx="${o.x}" cy="${OY}" r="${r+16}" fill="${o.col}" opacity=".28"/><circle cx="${o.x}" cy="${OY}" r="${r}" fill="${o.col}" fill-opacity=".92" stroke="${o.top?'#f2c94c':'#0004'}" stroke-width="2"/><ellipse cx="${o.x-r/3}" cy="${OY-r/3}" rx="${r/4}" ry="${r/6}" fill="#fff" opacity=".7"/>`;
+ s+=`<text x="${o.x}" y="20" text-anchor="middle" fill="currentColor" font-weight="500">${o.n}</text><text x="${o.x}" y="37" text-anchor="middle" fill="currentColor" opacity=".75">${o.sub}</text>`;
+}
+document.getElementById('bb').innerHTML=s;
+
+const rows=[];
+for(const o of L)o.w.forEach(w=>rows.push([o,w]));
+document.getElementById('holes').innerHTML=rows.map(([o,w])=>{const nm=o.top?`Top orb, ${w.l} leg`:o.n;const dc=o.top?w.c:o.col;const lab=w.pin===22?'SCL (GPIO 22)':String(w.pin);const blk=o.top?'—':`top − rail, col ${o.g}`;return `<tr><td><span class="dot" style="background:${dc}"></span>${nm}</td><td>${lab}</td><td><span class="h">${w.pc}j</span></td><td>${blk}</td></tr>`}).join('')+`<tr><td><span class="dot" style="background:#2a2a2a"></span>Top orb, − leg (longest)</td><td>—</td><td>—</td><td>top − rail, col 21</td></tr>`;
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.for).textContent);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)}));
+}
+</script>
+</body>
+</html>
