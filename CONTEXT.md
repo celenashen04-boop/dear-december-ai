@@ -2,6 +2,12 @@
 
 Read this first. It explains what the project is, how the pieces connect, what is done, and what is left.
 
+**GitHub (this version):** https://github.com/celenashen04-boop/dear-december-ai
+
+```bash
+git clone https://github.com/celenashen04-boop/dear-december-ai.git
+```
+
 ## 1. What it is
 
 **Course:** UC Berkeley DES INV 202, ESP32 Ambient Display assignment (Fall 2026).
