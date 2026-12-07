@@ -31,7 +31,7 @@ const char* WIFI_PASS = "your-password";
 // Deployed site: https://dear-december-delta.vercel.app/api/tree (once this version + TREE_API_KEY are on Vercel)
 const char* API_URL   = "http://YOUR-MAC-IP:3000/api/tree";
 // Same value as TREE_API_KEY in the website's .env.local (and in Vercel's Environment Variables).
-const char* API_KEY   = "700ff2506b83da2e2a354ee1b02a0654a9fe04f86a31dc46";
+const char* API_KEY   = "paste TREE_API_KEY here";
 // -----------------------
 
 const int PIN_JOY = 13, PIN_SADNESS = 27, PIN_ANGER = 33, PIN_SURPRISE = 22;
