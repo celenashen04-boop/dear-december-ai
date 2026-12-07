@@ -1,7 +1,7 @@
 /* Dear December tree: Adafruit Feather HUZZAH32 (ESP32)
  *
  * Reads GET /api/tree from the Dear December site every 10 seconds.
- * No API key: /api/tree is public and read-only.
+ * Sends the site's API key (TREE_API_KEY) in the x-api-key header. A wrong or missing key gives HTTP 401.
  *
  * The site counts each of the latest 24 letters twice:
  *   - the letter's feeling (read by the site from the letter's words + photo when it is sent)
@@ -28,8 +28,10 @@
 const char* WIFI_NAME = "your-hotspot";      // 2.4 GHz network; phone hotspot works best
 const char* WIFI_PASS = "your-password";
 // Local prototype (photos + AI): your Mac's IP while running `npm run dev:lan`, e.g. http://10.44.19.244:3000/api/tree
-// Live site (letters only, no photos):  https://dear-december-delta.vercel.app/api/tree
+// Deployed site: https://dear-december-delta.vercel.app/api/tree (once this version + TREE_API_KEY are on Vercel)
 const char* API_URL   = "http://YOUR-MAC-IP:3000/api/tree";
+// Same value as TREE_API_KEY in the website's .env.local (and in Vercel's Environment Variables).
+const char* API_KEY   = "paste TREE_API_KEY here";
 // -----------------------
 
 const int PIN_JOYFUL = 13, PIN_GRATEFUL = 27, PIN_HOMESICK = 33, PIN_HOPEFUL = 22;
@@ -60,6 +62,7 @@ void fetchAndShow() {
   if (https) { secure.setInsecure(); http.begin(secure, API_URL); }   // skip certificate check (fine for a class prototype)
   else       { http.begin(plain, API_URL); }
   http.setTimeout(15000);
+  http.addHeader("x-api-key", API_KEY);
 
   int code = http.GET();
   if (code == 200) {
@@ -78,6 +81,8 @@ void fetchAndShow() {
       JsonObject c = doc["counts"];
       showTree(c["joyful"] | 0, c["grateful"] | 0, c["homesick"] | 0, c["hopeful"] | 0, doc["topWhite"] | false);
     }
+  } else if (code == 401) {
+    Serial.println("HTTP 401: API key missing or wrong. Check API_KEY matches TREE_API_KEY on the site.");
   } else {
     Serial.printf("HTTP error %d (%s)\n", code, http.errorToString(code).c_str());
   }

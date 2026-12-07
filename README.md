@@ -66,7 +66,7 @@ This copy adds AI feeling detection and runs fully on your own computer.
 - Photos are stored apart from letters (`photos/<id>.json`) and served at `GET /api/letters/<id>/photo`. The ESP32 `/api/tree` feed is unchanged.
 
 ### Tree feed for the ESP32 (this copy)
-`GET /api/tree` is public, read-only, and needs no API key. Besides `ornaments`, it now returns:
+`GET /api/tree` is read-only and protected by the site's own API key: set `TREE_API_KEY` (make one with `openssl rand -hex 24`) in `.env.local` locally and in Vercel's Environment Variables, and send it in the `x-api-key` header. Wrong or missing key gives 401; if `TREE_API_KEY` is unset the feed is open (local testing only). Besides `ornaments`, it now returns:
 - `counts`: votes for joyful, grateful, homesick and hopeful over the latest 24 letters. Each letter gives 1 vote for its feeling, plus 1 vote for its photo's feeling (most common face feeling) when it has a photo with faces.
 - `topWhite`: true when joyful + grateful + hopeful are more than half of the votes.
 - Per ornament: `feeling` and `photoFeeling`.

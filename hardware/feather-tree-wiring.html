@@ -109,7 +109,7 @@ void loop() {}</pre>
 <div class="wrap two">
 <div>
 <h2>Connect the tree to the website</h2>
-<p>The tree reads <code>GET /api/tree</code> from the Dear December site every 10 seconds. <b>No API key</b>: the feed is public and read-only.</p>
+<p>The tree reads <code>GET /api/tree</code> from the Dear December site every 10 seconds. It is protected by the site's own <b>API key</b>, <code>TREE_API_KEY</code>, which the Feather sends in an <code>x-api-key</code> header.</p>
 <div class="scroll"><table class="feel">
 <thead><tr><th>Feeling</th><th>LED</th><th>Comes from</th></tr></thead>
 <tbody>
@@ -126,18 +126,19 @@ void loop() {}</pre>
 <li>Put the Mac and the Feather on the same <b>2.4 GHz</b> Wi-Fi. A phone hotspot is easiest; campus Wi-Fi often blocks device-to-device traffic.</li>
 <li>Find the Mac's IP: <code>ipconfig getifaddr en0</code>.</li>
 <li>In the website folder run <code>npm run dev:lan</code> (the site listens on the network, port 3000). Allow incoming connections for node if macOS asks.</li>
-<li>Check from a phone on the same Wi-Fi: <code>http://&lt;IP&gt;:3000/api/tree</code> should show JSON with <code>counts</code>.</li>
-<li>In the sketch set <code>WIFI_NAME</code>, <code>WIFI_PASS</code> and <code>API_URL</code>, choose board <b>Adafruit ESP32 Feather</b>, and upload.</li>
+<li>Get the API key: open <code>.env.local</code> in the website folder and copy the value after <code>TREE_API_KEY=</code>. No key yet? Make one with <code>openssl rand -hex 24</code> and add that line, then restart the site. For the deployed site, add the same variable in Vercel → Settings → Environment Variables and redeploy.</li>
+<li>Check from a phone on the same Wi-Fi: <code>http://&lt;IP&gt;:3000/api/tree?key=&lt;KEY&gt;</code> should show JSON with <code>counts</code>. Without the key you get a 401 error.</li>
+<li>In the sketch set <code>WIFI_NAME</code>, <code>WIFI_PASS</code>, <code>API_URL</code> and <code>API_KEY</code>, choose board <b>Adafruit ESP32 Feather</b>, and upload.</li>
 <li>Open Serial Monitor at 115200. Each line shows the counts and whether the top is white.</li>
 </ol>
-<p class="note" style="margin-top:14px">The live site <code>https://dear-december-delta.vercel.app/api/tree</code> works too, but it has no photos and no <code>counts</code> yet until this version is deployed. While <code>dev:lan</code> runs, anyone on that Wi-Fi can open the site, so stop it when you are done.</p>
+<p class="note" style="margin-top:14px">The live site <code>https://dear-december-delta.vercel.app/api/tree</code> works too, but it has no photos and no <code>counts</code> yet until this version is deployed. While <code>dev:lan</code> runs, anyone on that Wi-Fi can open the site, so stop it when you are done. Keep the API key out of screenshots and public posts.</p>
 </div>
 <div>
 <div class="cp" style="margin-top:0"><b>Arduino IDE sketch: dear_december_tree.ino</b><button type="button" class="copy" data-for="ino">Copy</button></div>
 <pre id="ino">/* Dear December tree: Adafruit Feather HUZZAH32 (ESP32)
  *
  * Reads GET /api/tree from the Dear December site every 10 seconds.
- * No API key: /api/tree is public and read-only.
+ * Sends the site&#x27;s API key (TREE_API_KEY) in the x-api-key header. A wrong or missing key gives HTTP 401.
  *
  * The site counts each of the latest 24 letters twice:
  *   - the letter&#x27;s feeling (read by the site from the letter&#x27;s words + photo when it is sent)
@@ -164,8 +165,10 @@ void loop() {}</pre>
 const char* WIFI_NAME = &quot;your-hotspot&quot;;      // 2.4 GHz network; phone hotspot works best
 const char* WIFI_PASS = &quot;your-password&quot;;
 // Local prototype (photos + AI): your Mac&#x27;s IP while running `npm run dev:lan`, e.g. http://10.44.19.244:3000/api/tree
-// Live site (letters only, no photos):  https://dear-december-delta.vercel.app/api/tree
+// Deployed site: https://dear-december-delta.vercel.app/api/tree (once this version + TREE_API_KEY are on Vercel)
 const char* API_URL   = &quot;http://YOUR-MAC-IP:3000/api/tree&quot;;
+// Same value as TREE_API_KEY in the website&#x27;s .env.local (and in Vercel&#x27;s Environment Variables).
+const char* API_KEY   = &quot;paste TREE_API_KEY here&quot;;
 // -----------------------
 
 const int PIN_JOYFUL = 13, PIN_GRATEFUL = 27, PIN_HOMESICK = 33, PIN_HOPEFUL = 22;
@@ -196,6 +199,7 @@ void fetchAndShow() {
   if (https) { secure.setInsecure(); http.begin(secure, API_URL); }   // skip certificate check (fine for a class prototype)
   else       { http.begin(plain, API_URL); }
   http.setTimeout(15000);
+  http.addHeader(&quot;x-api-key&quot;, API_KEY);
 
   int code = http.GET();
   if (code == 200) {
@@ -214,6 +218,8 @@ void fetchAndShow() {
       JsonObject c = doc[&quot;counts&quot;];
       showTree(c[&quot;joyful&quot;] | 0, c[&quot;grateful&quot;] | 0, c[&quot;homesick&quot;] | 0, c[&quot;hopeful&quot;] | 0, doc[&quot;topWhite&quot;] | false);
     }
+  } else if (code == 401) {
+    Serial.println(&quot;HTTP 401: API key missing or wrong. Check API_KEY matches TREE_API_KEY on the site.&quot;);
   } else {
     Serial.printf(&quot;HTTP error %d (%s)\n&quot;, code, http.errorToString(code).c_str());
   }

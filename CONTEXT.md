@@ -58,7 +58,7 @@ hardware/                   ESP32 sketch + wiring sheet (see section 5)
 
 ## 3. How the feelings are read (AI)
 
-There is no API key anywhere. Both models download once from Hugging Face into `.model-cache/` (about 200 MB), then run on the computer.
+The AI models need no API key. Both models download once from Hugging Face into `.model-cache/` (about 200 MB), then run on the computer.
 
 **Words:** `SamLowe/roberta-base-go_emotions-onnx`, which knows 27 emotions plus neutral, grouped into the 4 tree feelings:
 - joy, amusement, excitement, pride, love → joyful
@@ -83,7 +83,15 @@ There is no API key anywhere. Both models download once from Hugging Face into `
 
 ## 4. The ESP32 feed: `GET /api/tree`
 
-Public, read-only, no key, `Cache-Control: no-store`.
+Read-only, `Cache-Control: no-store`, protected by the site's own API key (`x-api-key` header).
+
+**API key (`TREE_API_KEY`):** the tree feed is protected by the site's own API key.
+- Make one: `openssl rand -hex 24`.
+- Local: put `TREE_API_KEY=<key>` in `.env.local` (git-ignored; never commit it), then restart `npm run dev` / `npm run dev:lan`.
+- Deployed: Vercel → project → Settings → Environment Variables → add `TREE_API_KEY` (Production), then redeploy.
+- ESP32: paste the same value into `API_KEY` in the sketch. It is sent as the `x-api-key` header (`?key=` in the URL also works, for testing in a browser).
+- Wrong or missing key → HTTP 401. If `TREE_API_KEY` is not set at all, the feed stays open (local testing only).
+
 
 ```json
 {
@@ -118,7 +126,7 @@ Public, read-only, no key, `Cache-Control: no-store`.
   | Top orb B | 15 | 15j |
 
 - **Spare pins if one dies:** A0 = 26, A1 = 25, A5 = 4, 21, MO = 18, MI = 19. A3 is input-only, so don't use it for an LED.
-- **Sketch:** `hardware/dear_december_tree/dear_december_tree.ino`. It needs the ArduinoJson v7 library. Set `WIFI_NAME`, `WIFI_PASS` and `API_URL`. Every 10 s it reads `counts` and `topWhite`. Each LED's brightness is 12 + 243 × (its share of the votes). On the top orb, red is driven at 60 so the mix looks white.
+- **Sketch:** `hardware/dear_december_tree/dear_december_tree.ino`. It needs the ArduinoJson v7 library. Set `WIFI_NAME`, `WIFI_PASS`, `API_URL` and `API_KEY` (= `TREE_API_KEY`). Every 10 s it reads `counts` and `topWhite`. Each LED's brightness is 12 + 243 × (its share of the votes). On the top orb, red is driven at 60 so the mix looks white.
 - **3D print:** in the zip package under `3d-print/` (not in this repo). `make_tree.py` makes the parts: tree front/back halves with wire grooves, hollow base for the ESP32 and battery, 4 hooks, 4 teardrop ornaments, and the top orb.
 
 ## 6. Run it
@@ -133,7 +141,7 @@ npm run typecheck
 **Connecting the tree:**
 1. Put the Mac and the ESP32 on the same 2.4 GHz Wi-Fi. A phone hotspot is easiest; campus Wi-Fi usually blocks device-to-device traffic.
 2. Run `ipconfig getifaddr en0` to get the Mac's IP.
-3. In the sketch, set `API_URL = "http://<IP>:3000/api/tree"`.
+3. In the sketch, set `API_URL = "http://<IP>:3000/api/tree"` and `API_KEY` to the `TREE_API_KEY` from `.env.local`.
 
 **Data:** without `BLOB_READ_WRITE_TOKEN`, letters and photos are saved in `.local-data/` (git-ignored). Photos are stored separately at `photos/<id>.json` and served from `/api/letters/<id>/photo`.
 
