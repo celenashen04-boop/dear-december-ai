@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { geoOrthographic, geoPath, geoGraticule10, geoDistance } from 'd3-geo';
 import type { GeoPermissibleObjects } from 'd3-geo';
-import { Artwork, SmallIcon } from './Artwork';
+import { Artwork } from './Artwork';
 import { cities, emotions, type Letter } from '../lib/data';
 export default function Globe({letters,onSelect,focusId,center}:{letters:Letter[];onSelect:(letter:Letter)=>void;focusId?:string;center?:[number,number]}){
   const [land,setLand]=useState<GeoPermissibleObjects|null>(null);
@@ -17,7 +17,8 @@ export default function Globe({letters,onSelect,focusId,center}:{letters:Letter[
   const path=useMemo(()=>geoPath(projection),[projection]);
   const visible=letters.filter(l=>{const c=cities.find(c=>c.id===l.cityId);return c&&geoDistance([c.lng,c.lat],[-angle[0],-angle[1]])<1.48});
   return <div className="globe-container">
-    <svg className="globe-svg" viewBox="0 0 600 580" role="img" aria-label="Interactive world globe with letters placed by city. Drag to rotate, or use the rotation buttons."
+    <svg className="globe-svg" viewBox="0 0 600 580" role="img" tabIndex={0} aria-label="Interactive world globe with letters placed by city. Drag to rotate, or use the arrow keys."
+      onKeyDown={e=>{const k:Record<string,[number,number]>={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,12],ArrowDown:[0,-12]};const m=k[e.key];if(!m)return;e.preventDefault();setAngle(a=>[a[0]+m[0],Math.max(-70,Math.min(70,a[1]+m[1]))])}}
       onPointerDown={e=>{if((e.target as Element).closest('[role="button"]'))return;drag.current={x:e.clientX,y:e.clientY,angle,moved:false};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y;drag.current.moved=Math.abs(dx)+Math.abs(dy)>5;setAngle([drag.current.angle[0]+dx*.45,Math.max(-70,Math.min(70,drag.current.angle[1]-dy*.35))])}}
       onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
@@ -33,7 +34,7 @@ export default function Globe({letters,onSelect,focusId,center}:{letters:Letter[
       </g>})}
     </svg>
     {mapError&&<p role="status">The map could not load. Try refreshing the page.</p>}
-    <div className="globe-controls"><button onClick={()=>setAngle(a=>[a[0]-35,a[1]])} aria-label="Rotate globe west">↶</button><span><SmallIcon name="globe"/> Drag to wander</span><button onClick={()=>setAngle(a=>[a[0]+35,a[1]])} aria-label="Rotate globe east">↷</button></div>
+    
     
     <Artwork kind="star" className="globe-star"/>
   </div>

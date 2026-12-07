@@ -100,3 +100,17 @@
 @media(max-width:1100px){.world-stage{grid-template-columns:110px minmax(340px,560px) 220px}}
 @media(max-width:850px){.world-stage{grid-template-columns:minmax(0,1fr)}.world-tree{margin-top:10px}.world-tree .tree-lights{max-width:260px}}
 @media(prefers-reduced-motion:reduce){.world-tree .tree-lights circle{transition:none}}
+
+/* ---- Landing fits one screen: no top bar, globe sized to the window height ---- */
+.world-intro{padding-top:clamp(20px,4vh,44px)}
+.world-intro h1{margin:clamp(10px,1.6vh,18px) 0 clamp(8px,1.4vh,14px)}
+.world-cta{margin:24px 0!important}                 /* same space above (to the text) and below (to the search) */
+.world-stage{margin-top:0;align-items:center}
+.globe-column{gap:0}
+.globe-column .place-search{margin-bottom:4px}
+/* Globe width follows the space left under the intro, so the page needs no vertical scroll. */
+.globe-column .globe-container{width:min(100%,max(300px,calc((100dvh - var(--landing-top,392px)) * 1.03)))}
+.globe-column .globe-loading{height:auto;aspect-ratio:600/580;width:min(100%,max(300px,calc((100dvh - var(--landing-top,392px)) * 1.03)))}
+.globe-info{margin-top:-30px;position:relative;z-index:2}
+.world-tree .tree-lights{max-width:min(230px,calc((100dvh - 420px) * .7))}
+@media(max-width:850px){.globe-column .globe-container,.globe-column .globe-loading{width:100%}.world-tree .tree-lights{max-width:260px}}
