@@ -1,0 +1,48 @@
+/* Tree monitor: same paper, ink and serif as the site, laid out like a calm status board. */
+.tm{max-width:1180px;margin:0 auto;padding:0 max(4vw,18px) 60px}
+.tm code{font-size:.92em;background:#ece5d6;padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.tm-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid var(--line)}
+.tm-back{font:500 22px/1 var(--serif);color:var(--red);text-decoration:none}
+.tm-status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.tm-status i{width:10px;height:10px;border-radius:50%;background:#b8ae9b}
+.tm-status.ok i{background:#6f8f52;box-shadow:0 0 0 4px #6f8f5233;animation:tm-pulse 2s ease-in-out infinite}
+.tm-status.bad{color:#945342}.tm-status.bad i{background:#a65749}
+@keyframes tm-pulse{50%{box-shadow:0 0 0 7px #6f8f5211}}
+.tm-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center;padding:34px 0 10px}
+.tm-hero h1{font:400 clamp(32px,4.4vw,48px)/1.06 var(--serif);letter-spacing:-1px;color:var(--red);margin:0 0 14px;text-wrap:balance}
+.tm-hero p{font-size:16px;line-height:1.6;color:#6f6a5c;margin:0 0 22px;max-width:52ch}
+.tm-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tm-figs div{border-top:1px solid var(--line);padding-top:12px}
+.tm-figs b{display:block;font:400 clamp(28px,3.4vw,38px)/1 var(--serif);color:var(--ink)}
+.tm-figs span{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:6px}
+.tm-tree{margin:0;background:radial-gradient(circle at 50% 45%,#2b3328,#171b16);border-radius:6px;padding:18px 18px 12px}
+.tm-tree svg{display:block;width:100%;height:auto;max-height:460px}
+.tm-tree circle{transition:opacity .8s,r .8s,fill .8s}
+.tm-tree figcaption{font-size:13px;color:#c9c2b0;text-align:center;margin-top:8px}
+.tm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-top:30px;border-top:1px solid var(--line);margin-top:24px}
+.tm-grid h2{font:400 26px/1.15 var(--serif);color:#8d4f40;margin:0 0 14px}
+.tm table{border-collapse:collapse;width:100%;font-size:15px}
+.tm th,.tm td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tm th{font-size:13px;font-weight:500;color:var(--muted)}
+.tm .n{text-align:right;font-variant-numeric:tabular-nums}
+.tm-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 1px #00000024}
+.tm-bar{display:inline-block;width:60px;height:6px;background:#e7dfcf;border-radius:3px;margin-right:8px;vertical-align:2px;overflow:hidden}
+.tm-bar span{display:block;height:100%;transition:width .8s}
+.tm-key{margin-top:26px;padding:16px;background:#fffbf2;border:1px solid #e0d6c4}
+.tm-key label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.tm-key div{display:flex;gap:8px}
+.tm-key input{flex:1;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d6ccb9;border-radius:3px;background:#fff}
+.tm-key input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tm-key button,.tm-raw{min-height:44px;padding:0 18px;border-radius:3px;background:var(--red);color:#fffaf0!important;font-size:14px}
+.tm-key p{font-size:13px;color:var(--muted);margin:8px 0 0}
+.tm-list{list-style:none;margin:0;padding:0}
+.tm-list li{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tm-list small{color:var(--muted);font-size:13px}
+.tm-num{font:400 18px var(--serif);color:var(--muted)}
+.tm-empty{font-size:15px;color:#6f6a5c;padding:18px;border:1px dashed #d6ccb9}
+.tm-meta{font-size:13px;color:var(--muted);margin:12px 0}
+.tm-raw{background:none;color:var(--red)!important;border:1px solid #d6ccb9;padding:0 14px}
+.tm pre{margin-top:10px;max-height:320px;overflow:auto;background:#fffbf2;border:1px solid #e0d6c4;padding:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:860px){.tm-hero,.tm-grid{grid-template-columns:minmax(0,1fr)}.tm-tree{max-width:420px;margin:0 auto}}
+@media(max-width:600px){.tm-figs{grid-template-columns:minmax(0,1fr)}.tm-list li{grid-template-columns:28px minmax(0,1fr)}.tm-list li>span:last-child{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.tm-status.ok i{animation:none}.tm-tree circle,.tm-bar span{transition:none}}
