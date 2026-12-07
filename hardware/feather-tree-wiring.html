@@ -113,11 +113,11 @@ void loop() {}</pre>
 <div class="scroll"><table class="feel">
 <thead><tr><th>Feeling</th><th>LED</th><th>Comes from</th></tr></thead>
 <tbody>
-<tr><td><span class="dot" style="background:#bf7460"></span>Joyful</td><td>13</td><td>letters that read joyful, happy faces</td></tr>
-<tr><td><span class="dot" style="background:#7c8d68"></span>Grateful</td><td>27</td><td>letters that read grateful, calm (neutral) faces</td></tr>
-<tr><td><span class="dot" style="background:#738eaa"></span>Homesick</td><td>33</td><td>letters that read homesick, sad / fearful / angry faces</td></tr>
-<tr><td><span class="dot" style="background:#b99543"></span>Hopeful</td><td>SCL 22</td><td>letters that read hopeful, surprised faces</td></tr>
-<tr><td><span class="dot" style="background:#fff"></span>Top orb</td><td>14, 32, 15</td><td>white when joyful + grateful + hopeful are over half</td></tr>
+<tr><td><span class="dot" style="background:#ff3b30"></span>Joy (red)</td><td>13</td><td>letters that read happy, excited, loving or grateful, happy faces</td></tr>
+<tr><td><span class="dot" style="background:#27c25a"></span>Sadness (green)</td><td>27</td><td>letters that read sad, grieving, disappointed or worried, sad / fearful faces</td></tr>
+<tr><td><span class="dot" style="background:#2f7bff"></span>Anger (blue)</td><td>33</td><td>letters that read angry, annoyed or disgusted, angry / disgusted faces</td></tr>
+<tr><td><span class="dot" style="background:#ffc83d"></span>Surprise (yellow)</td><td>SCL 22</td><td>letters that read surprised, curious or amazed, surprised faces</td></tr>
+<tr><td><span class="dot" style="background:#fff"></span>Top orb</td><td>14, 32, 15</td><td>white when joy is over half</td></tr>
 </tbody></table></div>
 <p style="margin-top:12px">The site reads each letter's feeling from its words when it is sent (no picker). Each of the latest 24 letters gives 1 vote for that feeling, plus 1 vote for its photo's feeling when the photo has faces. An LED gets brighter the bigger its share.</p>
 <h2 style="margin-top:26px">Steps</h2>
@@ -146,11 +146,11 @@ void loop() {}</pre>
  * and sends the totals in &quot;counts&quot;.
  *
  * Each LED glows brighter the bigger its share of those votes.
- * The top orb turns white when joyful + grateful + hopeful are more than half (&quot;topWhite&quot;).
+ * The top orb turns white when joy is more than half of the votes (&quot;topWhite&quot;).
  *
  * Wiring (see feather-tree-wiring.html):
- *   LED 13 joyful #bf7460   LED 27 grateful #7c8d68
- *   LED 33 homesick #738eaa LED 22 (SCL) hopeful #b99543
+ *   LED 13 red    = joy           LED 27 green = sadness
+ *   LED 33 blue   = anger         LED 22 (SCL) yellow = surprise
  *   Top RGB orb: R 14, G 32, B 15. Every LED has a 220 ohm resistor.
  *
  * Libraries: ArduinoJson v7 (Library Manager). Board package: esp32 by Espressif 3.x or newer.
@@ -171,24 +171,24 @@ const char* API_URL   = &quot;http://YOUR-MAC-IP:3000/api/tree&quot;;
 const char* API_KEY   = &quot;paste TREE_API_KEY here&quot;;
 // -----------------------
 
-const int PIN_JOYFUL = 13, PIN_GRATEFUL = 27, PIN_HOMESICK = 33, PIN_HOPEFUL = 22;
+const int PIN_JOY = 13, PIN_SADNESS = 27, PIN_ANGER = 33, PIN_SURPRISE = 22;
 const int TOP_R = 14, TOP_G = 32, TOP_B = 15;
 const int GLOW = 12;    // faint glow so an ornament with 0 votes isn&#x27;t fully dark
 
 void setLed(int pin, float share) { ledcWrite(pin, GLOW + (int)((255 - GLOW) * share)); }
 
-void showTree(float joyful, float grateful, float homesick, float hopeful, bool topWhite) {
-  float total = joyful + grateful + homesick + hopeful;
+void showTree(float joy, float sadness, float anger, float surprise, bool topWhite) {
+  float total = joy + sadness + anger + surprise;
   if (total &lt; 1) total = 1;
-  setLed(PIN_JOYFUL,   joyful   / total);
-  setLed(PIN_GRATEFUL, grateful / total);
-  setLed(PIN_HOMESICK, homesick / total);
-  setLed(PIN_HOPEFUL,  hopeful  / total);
+  setLed(PIN_JOY,      joy      / total);
+  setLed(PIN_SADNESS,  sadness  / total);
+  setLed(PIN_ANGER,    anger    / total);
+  setLed(PIN_SURPRISE, surprise / total);
   ledcWrite(TOP_R, topWhite ? 60  : 0);   // red runs lower so the mix looks white
   ledcWrite(TOP_G, topWhite ? 255 : 0);
   ledcWrite(TOP_B, topWhite ? 255 : 0);
-  Serial.printf(&quot;joyful %.0f  grateful %.0f  homesick %.0f  hopeful %.0f  top %s\n&quot;,
-                joyful, grateful, homesick, hopeful, topWhite ? &quot;WHITE&quot; : &quot;off&quot;);
+  Serial.printf(&quot;joy %.0f  sadness %.0f  anger %.0f  surprise %.0f  top %s\n&quot;,
+                joy, sadness, anger, surprise, topWhite ? &quot;WHITE&quot; : &quot;off&quot;);
 }
 
 void fetchAndShow() {
@@ -216,7 +216,7 @@ void fetchAndShow() {
       Serial.println(&quot;No \&quot;counts\&quot; in the reply. Is API_URL pointing at the updated site?&quot;);
     } else {
       JsonObject c = doc[&quot;counts&quot;];
-      showTree(c[&quot;joyful&quot;] | 0, c[&quot;grateful&quot;] | 0, c[&quot;homesick&quot;] | 0, c[&quot;hopeful&quot;] | 0, doc[&quot;topWhite&quot;] | false);
+      showTree(c[&quot;joy&quot;] | 0, c[&quot;sadness&quot;] | 0, c[&quot;anger&quot;] | 0, c[&quot;surprise&quot;] | 0, doc[&quot;topWhite&quot;] | false);
     }
   } else if (code == 401) {
     Serial.println(&quot;HTTP 401: API key missing or wrong. Check API_KEY matches TREE_API_KEY on the site.&quot;);
@@ -228,7 +228,7 @@ void fetchAndShow() {
 
 void setup() {
   Serial.begin(115200);
-  for (int p : {PIN_JOYFUL, PIN_GRATEFUL, PIN_HOMESICK, PIN_HOPEFUL, TOP_R, TOP_G, TOP_B})
+  for (int p : {PIN_JOY, PIN_SADNESS, PIN_ANGER, PIN_SURPRISE, TOP_R, TOP_G, TOP_B})
     ledcAttach(p, 5000, 8);
   showTree(0, 0, 0, 0, false);
 
@@ -257,11 +257,11 @@ const R={J:BY+62,I:BY+82,H:BY+102,G:BY+122,F:BY+142,E:BY+192,D:BY+212,C:BY+232,B
 const TM=BY+12,TP=BY+30,BM=BY+304,BP=BY+322;
 const OY=92;
 const L=[
- {n:'LED 1',sub:'pin 13 · joyful',col:'#ff3b30',x:110,w:[{pc:11,pin:13,c:'#e0322c'}],g:9},
- {n:'LED 2',sub:'pin 27 · grateful',col:'#27c25a',x:260,w:[{pc:13,pin:27,c:'#e0322c'}],g:10},
- {n:'LED 3',sub:'pin 33 · homesick',col:'#2f7bff',x:410,w:[{pc:14,pin:33,c:'#e0322c'}],g:12},
- {n:'Top orb (4 legs)',sub:'14, 32, 15 · white = warm',col:'#ffffff',x:600,top:true,w:[{pc:17,pin:14,c:'#e0322c',l:'R'},{pc:16,pin:32,c:'#27c25a',l:'G'},{pc:15,pin:15,c:'#2f7bff',l:'B'}],g:21},
- {n:'LED 4',sub:'SCL (22) · hopeful',col:'#ffc83d',x:820,w:[{pc:18,pin:22,c:'#e0322c'}],g:23}
+ {n:'LED 1',sub:'pin 13 · joy',col:'#ff3b30',x:110,w:[{pc:11,pin:13,c:'#e0322c'}],g:9},
+ {n:'LED 2',sub:'pin 27 · sadness',col:'#27c25a',x:260,w:[{pc:13,pin:27,c:'#e0322c'}],g:10},
+ {n:'LED 3',sub:'pin 33 · anger',col:'#2f7bff',x:410,w:[{pc:14,pin:33,c:'#e0322c'}],g:12},
+ {n:'Top orb (4 legs)',sub:'14, 32, 15 · white = joy',col:'#ffffff',x:600,top:true,w:[{pc:17,pin:14,c:'#e0322c',l:'R'},{pc:16,pin:32,c:'#27c25a',l:'G'},{pc:15,pin:15,c:'#2f7bff',l:'B'}],g:21},
+ {n:'LED 4',sub:'SCL (22) · surprise',col:'#ffc83d',x:820,w:[{pc:18,pin:22,c:'#e0322c'}],g:23}
 ];
 const cable=(x1,y1,x2,y2,col)=>{const d=`M${x1} ${y1} C${x1} ${y1+70} ${x2} ${y2-90} ${x2} ${y2}`;return `<path d="${d}" fill="none" stroke="#0005" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`};
 const resV=(x,y)=>`<rect x="${x-5}" y="${y-13}" width="10" height="26" rx="5" fill="#e9d3a4" stroke="#b59c6b"/>${['#d22','#d22','#7a4a1e'].map((c,i)=>`<rect x="${x-5}" y="${y-9+i*5}" width="10" height="3" fill="${c}"/>`).join('')}<rect x="${x-5}" y="${y+7}" width="10" height="3" fill="#c9a227"/>`;

@@ -1,14 +1,27 @@
-// Face expression -> one of the tree's 4 coloured feelings (the 4 LED ornaments).
-// Shared by /api/face-emotion (reading photos) and /api/tree (the ESP32 feed).
-//   joyful   #bf7460  happy
-//   hopeful  #b99543  surprise   (bright, open, looking forward)
-//   grateful #7c8d68  neutral    (calm, content, at ease)
-//   homesick #738eaa  sad, fear, angry, disgust   (the heavier feelings)
+// The tree's 4 coloured feelings (the 4 LED ornaments) and how photo faces map to them.
+// Shared by /api/face-emotion (reading photos), /api/tree (the ESP32 feed) and the site.
+// These 4 were chosen because both AI models can read them directly:
+// the face model has happy / sad / angry / surprise, and the word model has joy / sadness / anger / surprise.
+//   joy      red    LED 13   happy faces
+//   sadness  green  LED 27   sad and fearful faces
+//   anger    blue   LED 33   angry and disgusted faces
+//   surprise yellow LED 22   surprised faces
+// Neutral faces count for nothing.
 export const EXPRESSION_FEELING: Record<string, string> = {
-  happy: 'joyful', surprise: 'hopeful', neutral: 'grateful',
-  sad: 'homesick', fear: 'homesick', angry: 'homesick', disgust: 'homesick',
+  happy: 'joy',
+  sad: 'sadness', fear: 'sadness',
+  angry: 'anger', disgust: 'anger',
+  surprise: 'surprise',
 };
-export const TREE_FEELINGS = ['joyful', 'grateful', 'homesick', 'hopeful'] as const;
+export const TREE_FEELINGS = ['joy', 'sadness', 'anger', 'surprise'] as const;
+/** Feelings that light the top orb white when they are over half of the votes. */
+export const WARM_FEELINGS = ['joy'] as const;
+/** Letters saved before the 4 changed: count them as the nearest current feeling ('' = not counted). */
+export const LEGACY_FEELING: Record<string, string> = {
+  joyful: 'joy', grateful: 'joy', tender: 'joy', hopeful: 'joy',
+  sad: 'sadness', homesick: 'sadness', mixed: '',
+};
+export const treeFeeling = (id: string) => (id in LEGACY_FEELING ? LEGACY_FEELING[id] : id) || null;
 
 /** The feeling most faces in a photo share (ties go to the first face's feeling). */
 export function photoFeeling(expressions: string[] = []): string | null {

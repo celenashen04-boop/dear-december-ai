@@ -15,20 +15,22 @@ git clone https://github.com/celenashen04-boop/dear-december-ai.git
 
 **Dear December** has two parts:
 
-1. **Website.** People write short anonymous Christmas letters, pick a sticker, a feeling and a city. Each letter appears as an envelope on a 3D globe. Writers can attach a holiday photo or postcard.
+1. **Website.** People write short anonymous Christmas letters, pick a sticker and a city; the site reads the feeling. Each letter appears as an envelope on a 3D globe. Writers can attach a holiday photo or postcard.
 2. **Desk tree.** A 3D-printed Christmas tree with 4 LED ornaments and a white top orb. An ESP32 reads the website's `/api/tree` feed and lights each ornament by how common its feeling is.
 
 **Feelings → colours → LEDs** (`app/lib/data.ts`):
 
-| Feeling | Colour | LED pin | Pattern name (website) |
+| Feeling (id) | LED colour | LED pin | Website colour |
 |---|---|---|---|
-| Joyful | #bf7460 | 13 | bloom |
-| Grateful | #7c8d68 | 27 | breathe |
-| Homesick | #738eaa | 33 | slow-fade |
-| Hopeful | #b99543 | 22 (SCL) | twinkle |
-| Top orb | white (RGB on 14, 32, 15) | | on when joyful + grateful + hopeful are over half |
+| Joy (`joy`) | red | 13 | #bf7460 |
+| Sadness (`sadness`) | green | 27 | #7c8d68 |
+| Anger (`anger`) | blue | 33 | #738eaa |
+| Surprise (`surprise`) | yellow | 22 (SCL) | #b99543 |
+| Top orb | white (RGB on 14, 32, 15) | | on when joy is over half of the votes |
 
-`data.ts` still defines **Tender** and **A little of everything (mixed)** so older letters display, but new letters only ever get one of the 4 tree feelings, and the globe key shows only those 4.
+**Why these 4:** both AI models read them directly. The face model has happy, sad, angry and surprise; the word model has joy, sadness, anger and surprise. So a photo and a letter can agree on the same feeling.
+
+`data.ts` still defines the older feelings (joyful, hopeful, sad, homesick, grateful, tender, mixed) so older letters display. In `/api/tree` they count as the nearest new feeling: joyful, hopeful, grateful and tender → joy; sad and homesick → sadness; mixed is not counted. New letters only ever get one of the 4 tree feelings, and the globe key shows only those 4.
 
 ## 2. Repository layout
 
@@ -61,25 +63,25 @@ hardware/                   ESP32 sketch + wiring sheet (see section 5)
 The AI models need no API key. Both models download once from Hugging Face into `.model-cache/` (about 200 MB), then run on the computer.
 
 **Words:** `SamLowe/roberta-base-go_emotions-onnx`, which knows 27 emotions plus neutral, grouped into the 4 tree feelings:
-- joy, amusement, excitement, pride, love → joyful
-- gratitude, admiration, relief, approval, caring → grateful
-- optimism, curiosity, surprise → hopeful
-- sadness, grief, disappointment, remorse, nervousness, fear, embarrassment, anger, annoyance, disapproval, disgust → homesick
-- desire is split half hopeful, half homesick (wishing is often longing in these letters)
-- neutral, confusion, realization count for nothing
+- joy, amusement, excitement, pride, love, gratitude, admiration, relief, approval, caring, optimism → joy
+- sadness, grief, disappointment, remorse, fear, nervousness, embarrassment → sadness
+- anger, annoyance, disgust, disapproval → anger
+- surprise, realization, curiosity, confusion → surprise
+- neutral and desire count for nothing
 
 `POST /api/emotion` with `{text, faces?}` returns the feeling a letter would get, for testing.
 
 **Photo faces:**
 1. **Browser (`lib/faces.ts`):** MediaPipe BlazeFace (short range) finds up to 8 faces and crops each one to 224 px.
 2. **Server (`POST /api/face-emotion`):** `Xenova/facial_emotions_image_detection` (ViT) reads each crop as one of 7 expressions. Each expression maps to one tree feeling:
-   - happy → joyful
-   - surprise → hopeful
-   - neutral → grateful
-   - sad, fear, angry, disgust → homesick
+   - happy → joy
+   - sad, fear → sadness
+   - angry, disgust → anger
+   - surprise → surprise
+   - neutral → nothing
 3. **Photo feeling:** each face votes for its top expression, weighted by confidence.
 
-**The letter's feeling:** writers do not pick a feeling. When a letter is sent, `/api/letters` reads it on the server (`app/lib/letter-feeling.ts`): 70% words + 30% photo faces (words only if there is no photo with faces), and saves the top one of the 4 tree feelings as `letter.emotion`. If the word model fails, it uses the photo, else falls back to hopeful.
+**The letter's feeling:** writers do not pick a feeling. When a letter is sent, `/api/letters` reads it on the server (`app/lib/letter-feeling.ts`): 70% words + 30% photo faces (words only if there is no photo with faces), and saves the top one of the 4 tree feelings as `letter.emotion`. If the word model fails, it uses the photo, else falls back to joy.
 
 ## 4. The ESP32 feed: `GET /api/tree`
 
@@ -96,18 +98,18 @@ Read-only, `Cache-Control: no-store`, protected by the site's own API key (`x-ap
 ```json
 {
   "updatedAt": "2026-12-05T21:26:39.863Z",
-  "counts": { "joyful": 3, "grateful": 1, "homesick": 2, "hopeful": 1 },
+  "counts": { "joy": 3, "sadness": 2, "anger": 1, "surprise": 1 },
   "total": 7,
   "topWhite": true,
   "ornaments": [
-    { "id": "…", "ornament": 0, "feeling": "joyful", "photoFeeling": "joyful", "color": "#bf7460", "pattern": "bloom" }
+    { "id": "…", "ornament": 0, "feeling": "joy", "photoFeeling": "joy", "color": "#bf7460", "pattern": "bloom" }
   ]
 }
 ```
 
-**How the votes are counted:** each of the latest 24 letters gives 1 vote for its feeling. A letter whose photo has faces gives 1 more vote for the photo's feeling. Tender and mixed are not counted.
+**How the votes are counted:** each of the latest 24 letters gives 1 vote for its feeling. A letter whose photo has faces gives 1 more vote for the photo's feeling. Older letters count as the nearest new feeling; mixed is not counted.
 
-**Top orb:** `topWhite` is true when joyful + grateful + hopeful are more than half of the votes.
+**Top orb:** `topWhite` is true when joy is more than half of the votes.
 
 ## 5. Hardware
 
@@ -149,7 +151,7 @@ npm run typecheck
 
 **Done and tested:**
 - Globe home page with a Write a letter button and an "i" info dialog.
-- No feeling picker: the server reads each letter's feeling (words + photo) when it is sent. Tested on sample letters (homesick, grateful, hopeful, joyful all correct).
+- No feeling picker: the server reads each letter's feeling (words + photo) when it is sent. Tested on sample letters for all 4 feelings.
 - Photo upload, sending, and display on cards and the reading dialog.
 - "No faces" path.
 - `/api/tree` counts.

@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     }
 
     // Each face votes for the feeling of its clearest expression, weighted by how sure the model is.
-    // (Summing every probability would favour homesick, which collects 4 of the 7 expressions.)
+    // (Summing every probability would favour the feelings that collect 2 expressions.)
     const scores: Record<string, number> = Object.fromEntries(FEELINGS.map(f => [f, 0]));
     for (const r of results) scores[FEELING_OF[r.expression]] += r.confidence / results.length;
     const [top] = Object.entries(scores).sort((a, b) => b[1] - a[1]);

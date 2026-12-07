@@ -11,11 +11,11 @@ type Tree = {
   ornaments: { id: string; ornament: number; feeling: string; photoFeeling: string | null; color: string }[];
 };
 const LEDS = [
-  { id: 'joyful', pin: '13' }, { id: 'grateful', pin: '27' },
-  { id: 'homesick', pin: '33' }, { id: 'hopeful', pin: '22 (SCL)' },
+  { id: 'joy', pin: '13 · red' }, { id: 'sadness', pin: '27 · green' },
+  { id: 'anger', pin: '33 · blue' }, { id: 'surprise', pin: '22 · yellow' },
 ];
 // Where each ornament hangs on the drawn tree.
-const SPOTS: Record<string, [number, number]> = { joyful: [128, 175], grateful: [234, 238], homesick: [108, 300], hopeful: [252, 352] };
+const SPOTS: Record<string, [number, number]> = { joy: [128, 175], sadness: [234, 238], anger: [108, 300], surprise: [252, 352] };
 const KEY_STORE = 'dear-december-tree-key';
 const POLL_MS = 5000;
 
@@ -56,7 +56,7 @@ export default function TreeMonitor() {
 
   const total = tree ? Object.values(tree.counts).reduce((a, b) => a + b, 0) : 0;
   const share = (id: string) => (tree && total ? (tree.counts[id] ?? 0) / total : 0);
-  const warm = tree ? (tree.counts.joyful ?? 0) + (tree.counts.grateful ?? 0) + (tree.counts.hopeful ?? 0) : 0;
+  const warm = tree ? (tree.counts.joy ?? 0) : 0;
   const ok = status.code === 200;
 
   return <main className="tm">
@@ -74,7 +74,7 @@ export default function TreeMonitor() {
         <div className="tm-figs">
           <div><b>{tree ? tree.ornaments.length : '—'}</b><span>letters in the feed (latest 24)</span></div>
           <div><b>{tree ? total : '—'}</b><span>votes (letters + photos)</span></div>
-          <div><b>{tree && total ? `${Math.round(warm / total * 100)}%` : '—'}</b><span>warm (joyful + grateful + hopeful). Over 50% lights the top</span></div>
+          <div><b>{tree && total ? `${Math.round(warm / total * 100)}%` : '—'}</b><span>joy. Over 50% lights the top</span></div>
         </div>
       </div>
 

@@ -6,6 +6,7 @@
 //   The first call downloads the model (~125 MB) into .model-cache.
 // Photo: the expressions of the faces in the attached photo (see /api/face-emotion).
 // Final feeling: 70% words + 30% faces; words only if there is no photo with faces.
+// The 4 feelings: joy (red), sadness (green), anger (blue), surprise (yellow).
 import { env, pipeline, type TextClassificationPipeline } from '@huggingface/transformers';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -15,14 +16,14 @@ import { EXPRESSION_FEELING, TREE_FEELINGS } from './feelings';
 env.cacheDir = process.env.VERCEL ? join(tmpdir(), 'dear-december-models') : join(process.cwd(), '.model-cache');
 const MODEL = 'SamLowe/roberta-base-go_emotions-onnx';
 
-// GoEmotions label -> tree feeling. neutral, confusion and realization carry no feeling.
-// desire is split: in December letters, wishing is as often longing ("I wish I was home") as hoping.
+// GoEmotions label -> tree feeling. neutral and desire (wanting, which can be happy or longing) count for nothing.
 const WORD_FEELING: Record<string, string> = {
-  joy: 'joyful', amusement: 'joyful', excitement: 'joyful', pride: 'joyful', love: 'joyful',
-  gratitude: 'grateful', admiration: 'grateful', relief: 'grateful', approval: 'grateful', caring: 'grateful',
-  optimism: 'hopeful', curiosity: 'hopeful', surprise: 'hopeful',
-  sadness: 'homesick', grief: 'homesick', disappointment: 'homesick', remorse: 'homesick', nervousness: 'homesick',
-  fear: 'homesick', embarrassment: 'homesick', anger: 'homesick', annoyance: 'homesick', disapproval: 'homesick', disgust: 'homesick',
+  joy: 'joy', amusement: 'joy', excitement: 'joy', pride: 'joy', love: 'joy', gratitude: 'joy',
+  admiration: 'joy', relief: 'joy', approval: 'joy', caring: 'joy', optimism: 'joy',
+  sadness: 'sadness', grief: 'sadness', disappointment: 'sadness', remorse: 'sadness',
+  fear: 'sadness', nervousness: 'sadness', embarrassment: 'sadness',
+  anger: 'anger', annoyance: 'anger', disgust: 'anger', disapproval: 'anger',
+  surprise: 'surprise', realization: 'surprise', curiosity: 'surprise', confusion: 'surprise',
 };
 
 const g = globalThis as unknown as { emotionModel?: Promise<TextClassificationPipeline> };
@@ -40,10 +41,7 @@ export async function wordFeelings(text: string) {
   const out = await (await model())(text.slice(0, 1500), { top_k: 28 });
   const labels = (Array.isArray(out[0]) ? out[0] : out) as { label: string; score: number }[];
   const s = empty();
-  for (const { label, score } of labels) {
-    if (label === 'desire') { s.hopeful += score / 2; s.homesick += score / 2; }
-    else if (WORD_FEELING[label]) s[WORD_FEELING[label]] += score;
-  }
+  for (const { label, score } of labels) if (WORD_FEELING[label]) s[WORD_FEELING[label]] += score;
   const sum = Object.values(s).reduce((a, b) => a + b, 0) || 1;
   for (const k in s) s[k] /= sum;
   return { scores: s, raw: labels.slice(0, 5).map(l => ({ label: l.label, score: Math.round(l.score * 100) / 100 })) };
@@ -57,7 +55,7 @@ export function faceFeelings(expressions: string[] = []) {
   return n ? s : null;
 }
 
-/** The letter's general feeling: one of joyful, grateful, homesick, hopeful. */
+/** The letter's general feeling: one of joy, sadness, anger, surprise. */
 export async function letterFeeling(text: string, faceExpressions: string[] = []) {
   const faces = faceFeelings(faceExpressions);
   let words: Record<string, number> | null = null;
@@ -67,5 +65,5 @@ export async function letterFeeling(text: string, faceExpressions: string[] = []
   for (const k in s) s[k] = words && faces ? words[k] * 0.7 + faces[k] * 0.3 : (words ?? faces ?? s)[k];
   const [feeling, score] = top(s);
   // If neither the words nor the photo could be read, fall back to a gentle default.
-  return { feeling: score > 0 ? feeling : 'hopeful', scores: s, from: words && faces ? 'words+photo' : words ? 'words' : faces ? 'photo' : 'default' };
+  return { feeling: score > 0 ? feeling : 'joy', scores: s, from: words && faces ? 'words+photo' : words ? 'words' : faces ? 'photo' : 'default' };
 }

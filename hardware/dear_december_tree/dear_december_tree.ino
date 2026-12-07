@@ -9,11 +9,11 @@
  * and sends the totals in "counts".
  *
  * Each LED glows brighter the bigger its share of those votes.
- * The top orb turns white when joyful + grateful + hopeful are more than half ("topWhite").
+ * The top orb turns white when joy is more than half of the votes ("topWhite").
  *
  * Wiring (see feather-tree-wiring.html):
- *   LED 13 joyful #bf7460   LED 27 grateful #7c8d68
- *   LED 33 homesick #738eaa LED 22 (SCL) hopeful #b99543
+ *   LED 13 red    = joy           LED 27 green = sadness
+ *   LED 33 blue   = anger         LED 22 (SCL) yellow = surprise
  *   Top RGB orb: R 14, G 32, B 15. Every LED has a 220 ohm resistor.
  *
  * Libraries: ArduinoJson v7 (Library Manager). Board package: esp32 by Espressif 3.x or newer.
@@ -34,24 +34,24 @@ const char* API_URL   = "http://YOUR-MAC-IP:3000/api/tree";
 const char* API_KEY   = "paste TREE_API_KEY here";
 // -----------------------
 
-const int PIN_JOYFUL = 13, PIN_GRATEFUL = 27, PIN_HOMESICK = 33, PIN_HOPEFUL = 22;
+const int PIN_JOY = 13, PIN_SADNESS = 27, PIN_ANGER = 33, PIN_SURPRISE = 22;
 const int TOP_R = 14, TOP_G = 32, TOP_B = 15;
 const int GLOW = 12;    // faint glow so an ornament with 0 votes isn't fully dark
 
 void setLed(int pin, float share) { ledcWrite(pin, GLOW + (int)((255 - GLOW) * share)); }
 
-void showTree(float joyful, float grateful, float homesick, float hopeful, bool topWhite) {
-  float total = joyful + grateful + homesick + hopeful;
+void showTree(float joy, float sadness, float anger, float surprise, bool topWhite) {
+  float total = joy + sadness + anger + surprise;
   if (total < 1) total = 1;
-  setLed(PIN_JOYFUL,   joyful   / total);
-  setLed(PIN_GRATEFUL, grateful / total);
-  setLed(PIN_HOMESICK, homesick / total);
-  setLed(PIN_HOPEFUL,  hopeful  / total);
+  setLed(PIN_JOY,      joy      / total);
+  setLed(PIN_SADNESS,  sadness  / total);
+  setLed(PIN_ANGER,    anger    / total);
+  setLed(PIN_SURPRISE, surprise / total);
   ledcWrite(TOP_R, topWhite ? 60  : 0);   // red runs lower so the mix looks white
   ledcWrite(TOP_G, topWhite ? 255 : 0);
   ledcWrite(TOP_B, topWhite ? 255 : 0);
-  Serial.printf("joyful %.0f  grateful %.0f  homesick %.0f  hopeful %.0f  top %s\n",
-                joyful, grateful, homesick, hopeful, topWhite ? "WHITE" : "off");
+  Serial.printf("joy %.0f  sadness %.0f  anger %.0f  surprise %.0f  top %s\n",
+                joy, sadness, anger, surprise, topWhite ? "WHITE" : "off");
 }
 
 void fetchAndShow() {
@@ -79,7 +79,7 @@ void fetchAndShow() {
       Serial.println("No \"counts\" in the reply. Is API_URL pointing at the updated site?");
     } else {
       JsonObject c = doc["counts"];
-      showTree(c["joyful"] | 0, c["grateful"] | 0, c["homesick"] | 0, c["hopeful"] | 0, doc["topWhite"] | false);
+      showTree(c["joy"] | 0, c["sadness"] | 0, c["anger"] | 0, c["surprise"] | 0, doc["topWhite"] | false);
     }
   } else if (code == 401) {
     Serial.println("HTTP 401: API key missing or wrong. Check API_KEY matches TREE_API_KEY on the site.");
@@ -91,7 +91,7 @@ void fetchAndShow() {
 
 void setup() {
   Serial.begin(115200);
-  for (int p : {PIN_JOYFUL, PIN_GRATEFUL, PIN_HOMESICK, PIN_HOPEFUL, TOP_R, TOP_G, TOP_B})
+  for (int p : {PIN_JOY, PIN_SADNESS, PIN_ANGER, PIN_SURPRISE, TOP_R, TOP_G, TOP_B})
     ledcAttach(p, 5000, 8);
   showTree(0, 0, 0, 0, false);
 
