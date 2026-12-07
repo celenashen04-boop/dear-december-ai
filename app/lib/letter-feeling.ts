@@ -8,9 +8,11 @@
 // Final feeling: 70% words + 30% faces; words only if there is no photo with faces.
 import { env, pipeline, type TextClassificationPipeline } from '@huggingface/transformers';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { EXPRESSION_FEELING, TREE_FEELINGS } from './feelings';
 
-env.cacheDir = join(process.cwd(), '.model-cache');
+// Deployed functions have a read-only project folder; only the temporary cache is writable.
+env.cacheDir = process.env.VERCEL ? join(tmpdir(), 'dear-december-models') : join(process.cwd(), '.model-cache');
 const MODEL = 'SamLowe/roberta-base-go_emotions-onnx';
 
 // GoEmotions label -> tree feeling. neutral, confusion and realization carry no feeling.
@@ -25,7 +27,10 @@ const WORD_FEELING: Record<string, string> = {
 
 const g = globalThis as unknown as { emotionModel?: Promise<TextClassificationPipeline> };
 const load = pipeline as unknown as (task: string, model: string, options: object) => Promise<TextClassificationPipeline>;
-const model = () => (g.emotionModel ??= load('text-classification', MODEL, { dtype: 'q8' }));
+const model = () => (g.emotionModel ??= load('text-classification', MODEL, { dtype: 'q8', device: 'cpu' }).catch(error => {
+  g.emotionModel = undefined;   // let the next request retry a failed download
+  throw error;
+}));
 
 const empty = () => Object.fromEntries(TREE_FEELINGS.map(f => [f, 0])) as Record<string, number>;
 const top = (s: Record<string, number>) => Object.entries(s).sort((a, b) => b[1] - a[1])[0];

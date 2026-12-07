@@ -17,9 +17,11 @@ The page and fictional examples render without storage credentials. Sending and 
 
 ## Git deployment
 
-Repository: https://github.com/kristinyangpi/dear-december
+Repository: https://github.com/celenashen04-boop/dear-december-ai
 
 Vercel project: `dear-december` in the `PAi` team. Pushes to the production branch build the app through Vercel's Git integration. `vercel.json` selects Next.js, a clean npm install, and the San Francisco function region. Storage is connected in Vercel with a server-only environment variable.
+
+The AI endpoints run the same quantized models on CPU in Vercel Functions. Model downloads use a temporary directory on Vercel and `.model-cache/` during local development. A new function instance downloads its model on first use, so the first letter sent (which reads its feeling in `/api/letters`) or first photo read can take longer. `/api/letters`, `/api/emotion` and `/api/face-emotion` allow up to 300 seconds and retry loading after a failed download. The Vercel install skips CUDA, and function tracing includes the Linux x64 ONNX runtime while excluding binaries for other platforms. Photos and letters continue to use the project's existing Blob store.
 
 The original ChatGPT Sites deployment is a separate installation with its own Cloudflare D1 records. This Vercel deployment starts with separate storage; it does not delete or move records from the original.
 

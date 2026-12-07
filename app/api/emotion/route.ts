@@ -1,7 +1,7 @@
 import { letterFeeling, wordFeelings } from '@/app/lib/letter-feeling';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /* Test endpoint: POST {text, faces?: string[]} -> the feeling the tree would get.
  * Letters no longer call this; /api/letters reads the feeling itself when a letter is sent. */

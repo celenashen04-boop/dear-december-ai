@@ -1,9 +1,10 @@
 import { env, pipeline, RawImage, type ImageClassificationPipeline } from '@huggingface/transformers';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { EXPRESSION_FEELING, TREE_FEELINGS } from '@/app/lib/feelings';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /* Reads the expression on each face cropped from a holiday photo.
  * The browser finds the faces first (MediaPipe face detector, see app/lib/faces.ts)
@@ -12,7 +13,7 @@ export const maxDuration = 60;
  * ONNX copy Xenova/facial_emotions_image_detection). Runs on this computer, no API key.
  * Labels: happy, sad, angry, fear, surprise, disgust, neutral, each mapped to one of the 4 tree colours below. */
 const MODEL = 'Xenova/facial_emotions_image_detection';
-env.cacheDir = join(process.cwd(), '.model-cache');
+env.cacheDir = process.env.VERCEL ? join(tmpdir(), 'dear-december-models') : join(process.cwd(), '.model-cache');
 
 // Every expression maps to one of the tree's 4 coloured feelings; see app/lib/feelings.ts.
 const FEELING_OF = EXPRESSION_FEELING;
@@ -21,7 +22,10 @@ const MAX_FACES = 8;
 
 const g = globalThis as unknown as { faceModel?: Promise<ImageClassificationPipeline> };
 const load = pipeline as unknown as (task: string, model: string, options: object) => Promise<ImageClassificationPipeline>;
-const model = () => (g.faceModel ??= load('image-classification', MODEL, { dtype: 'q8' }));
+const model = () => (g.faceModel ??= load('image-classification', MODEL, { dtype: 'q8', device: 'cpu' }).catch(error => {
+  g.faceModel = undefined;
+  throw error;
+}));
 
 export async function POST(request: Request) {
   if (Number(request.headers.get('content-length')) > 1_000_000) return Response.json({ error: 'Those faces are a little too large.' }, { status: 413 });
