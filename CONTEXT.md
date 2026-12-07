@@ -15,7 +15,7 @@ git clone https://github.com/celenashen04-boop/dear-december-ai.git
 
 **Dear December** has two parts:
 
-1. **Website.** People write short anonymous Christmas letters, pick a sticker and a city; the site reads the feeling. Each letter appears as an envelope on a 3D globe. Writers can attach a holiday photo or postcard.
+1. **Website.** People write short anonymous Christmas letters, pick a sticker and a city; the site reads the feeling. The home page shows a globe with a **place search** (city, country or region) and, beside it, the **tree lit by that place's letters** (`components/TreeLights.tsx`, same counting as `/api/tree`). Writers pick their city with a search box. Each letter appears as an envelope on a 3D globe. Writers can attach a holiday photo or postcard.
 2. **Desk tree.** A 3D-printed Christmas tree with 4 LED ornaments and a white top orb. An ESP32 reads the website's `/api/tree` feed and lights each ornament by how common its feeling is.
 
 **Feelings → colours → LEDs** (`app/lib/data.ts`):
@@ -39,7 +39,10 @@ The original site is by a teammate: GitHub `kristinyangpi/dear-december`, deploy
 ```
 app/
   components/December.tsx   main client component: globe home, letter writing, sealing, reading, info dialog
-  components/Globe.tsx      d3-geo orthographic globe with envelope markers
+  components/Globe.tsx      d3-geo orthographic globe with envelope markers (turns to a searched place)
+  components/TreeLights.tsx the lit tree drawing (home page + /tree)
+  components/SearchBox.tsx  search box with suggestions (place search, city picker)
+  lib/regions.ts            searchable places: continents, countries, cities
   components/Artwork.tsx    hand-drawn SVG stickers and icons
   lib/data.ts               feelings, stickers, cities, sample letters, Letter type
   lib/faces.ts              browser: shrink photo, MediaPipe face detection, crop faces

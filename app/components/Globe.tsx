@@ -4,13 +4,15 @@ import { geoOrthographic, geoPath, geoGraticule10, geoDistance } from 'd3-geo';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { Artwork, SmallIcon } from './Artwork';
 import { cities, emotions, type Letter } from '../lib/data';
-export default function Globe({letters,onSelect,focusId}:{letters:Letter[];onSelect:(letter:Letter)=>void;focusId?:string}){
+export default function Globe({letters,onSelect,focusId,center}:{letters:Letter[];onSelect:(letter:Letter)=>void;focusId?:string;center?:[number,number]}){
   const [land,setLand]=useState<GeoPermissibleObjects|null>(null);
   const [angle,setAngle]=useState<[number,number]>([-12,-18]);
   const [mapError,setMapError]=useState(false);
   const drag=useRef<{x:number;y:number;angle:[number,number];moved:boolean}|null>(null);
   useEffect(()=>{const ac=new AbortController();fetch('/data/land.json',{signal:ac.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>setLand(data as GeoPermissibleObjects)).catch(e=>{if(e.name!=='AbortError')setMapError(true)});return()=>ac.abort()},[]);
   useEffect(()=>{const letter=letters.find(l=>l.id===focusId);const city=cities.find(c=>c.id===letter?.cityId);if(city)setAngle([-city.lng,-city.lat]);},[focusId,letters]);
+  // Turn to a place picked in the search box.
+  useEffect(()=>{if(center)setAngle([-center[0],Math.max(-70,Math.min(70,-center[1]))])},[center]);
   const projection=useMemo(()=>geoOrthographic().scale(242).translate([300,285]).rotate([angle[0],angle[1]]).clipAngle(90).precision(.4),[angle]);
   const path=useMemo(()=>geoPath(projection),[projection]);
   const visible=letters.filter(l=>{const c=cities.find(c=>c.id===l.cityId);return c&&geoDistance([c.lng,c.lat],[-angle[0],-angle[1]])<1.48});
@@ -30,7 +32,7 @@ export default function Globe({letters,onSelect,focusId}:{letters:Letter[];onSel
         <g className="floating-letter" style={{animationDelay:`-${i*.6}s`}}><ellipse cx="0" cy="12" rx="13" ry="3" fill="#384b30" opacity=".13"/><rect x="-18" y="-17" width="36" height="25" rx="2" fill="#fffaf0" stroke="#a96154" strokeWidth="1.1"/><path d="M-18-16L0-2L18-16M-17 7L-6-3M17 7L6-3" stroke="#b67b6c" fill="none" strokeWidth=".8"/><circle cy="-2" r="3" fill={emotions.find(e=>e.id===l.emotion)?.color}/>{l.id===focusId&&<circle cy="-4" r="28" className="new-letter-ring" fill="none" stroke="#ae6254" strokeDasharray="3 5"/>}</g>
       </g>})}
     </svg>
-    {mapError&&<p role="status">The map could not load. You can still read every letter below.</p>}
+    {mapError&&<p role="status">The map could not load. Try refreshing the page.</p>}
     <div className="globe-controls"><button onClick={()=>setAngle(a=>[a[0]-35,a[1]])} aria-label="Rotate globe west">↶</button><span><SmallIcon name="globe"/> Drag to wander</span><button onClick={()=>setAngle(a=>[a[0]+35,a[1]])} aria-label="Rotate globe east">↷</button></div>
     
     <Artwork kind="star" className="globe-star"/>

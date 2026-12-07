@@ -4,6 +4,7 @@
  * the top orb, the vote counts, and the latest ornaments. The API key is kept only in this browser. */
 import { useCallback, useEffect, useState } from 'react';
 import { emotions } from '../lib/data';
+import TreeLights, { pwm } from '../components/TreeLights';
 
 type Tree = {
   updatedAt: string; total: number; topWhite: boolean;
@@ -14,14 +15,11 @@ const LEDS = [
   { id: 'joy', pin: '13 · red' }, { id: 'sadness', pin: '27 · green' },
   { id: 'anger', pin: '33 · blue' }, { id: 'surprise', pin: '22 · yellow' },
 ];
-// Where each ornament hangs on the drawn tree.
-const SPOTS: Record<string, [number, number]> = { joy: [128, 175], sadness: [234, 238], anger: [108, 300], surprise: [252, 352] };
 const KEY_STORE = 'dear-december-tree-key';
 const POLL_MS = 5000;
 
 const label = (id: string | null) => emotions.find(e => e.id === id)?.label ?? '—';
 const color = (id: string | null) => emotions.find(e => e.id === id)?.color ?? '#9b8d7d';
-const pwm = (share: number) => Math.round(12 + 243 * share);
 
 export default function TreeMonitor() {
   const [key, setKey] = useState('');
@@ -79,26 +77,7 @@ export default function TreeMonitor() {
       </div>
 
       <figure className="tm-tree" aria-label="Drawing of the tree with each ornament lit at its current brightness">
-        <svg viewBox="0 0 360 440" role="img">
-          <defs>
-            {LEDS.map(l => <radialGradient key={l.id} id={`glow-${l.id}`}><stop offset="0" stopColor={color(l.id)} stopOpacity=".9" /><stop offset="1" stopColor={color(l.id)} stopOpacity="0" /></radialGradient>)}
-            <radialGradient id="glow-top"><stop offset="0" stopColor="#fffdf3" stopOpacity=".95" /><stop offset="1" stopColor="#fffdf3" stopOpacity="0" /></radialGradient>
-          </defs>
-          <path d="M180 40 L250 140 H215 L285 240 H240 L320 360 H40 L120 240 H75 L145 140 H110 Z" fill="#5f7350" />
-          <path d="M180 40 L250 140 H215 L285 240 H240 L320 360 H180 Z" fill="#53664a" />
-          <rect x="160" y="360" width="40" height="30" fill="#6b5543" />
-          <path d="M120 390 H240 L228 430 H132 Z" fill="#a65749" />
-          {LEDS.map(l => {
-            const [x, y] = SPOTS[l.id]; const b = pwm(share(l.id)) / 255;
-            return <g key={l.id}>
-              <line x1={x} y1={y - 26} x2={x} y2={y - 14} stroke="#cdbf9f" strokeWidth="2" />
-              <circle cx={x} cy={y} r={20 + 26 * b} fill={`url(#glow-${l.id})`} opacity={b} />
-              <circle cx={x} cy={y} r="14" fill={color(l.id)} opacity={0.25 + 0.75 * b} stroke="#00000026" />
-            </g>;
-          })}
-          <circle cx="180" cy="34" r="46" fill="url(#glow-top)" opacity={tree?.topWhite ? 1 : 0} />
-          <circle cx="180" cy="34" r="16" fill={tree?.topWhite ? '#fffdf3' : '#cfc8b8'} stroke="#00000030" />
-        </svg>
+        <TreeLights counts={tree?.counts ?? {}} topWhite={!!tree?.topWhite} label="The tree with each ornament lit at its current brightness" />
         <figcaption>Brightness follows the Arduino sketch: 12 + 243 × each feeling’s share of the votes.</figcaption>
       </figure>
     </section>

@@ -16,7 +16,7 @@
 .tm-figs b{display:block;font:400 clamp(28px,3.4vw,38px)/1 var(--serif);color:var(--ink)}
 .tm-figs span{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:6px}
 .tm-tree{margin:0;background:radial-gradient(circle at 50% 45%,#2b3328,#171b16);border-radius:6px;padding:18px 18px 12px}
-.tm-tree svg{display:block;width:100%;height:auto;max-height:460px}
+.tm-tree svg,.tm-tree .tree-lights{display:block;width:100%;height:auto;max-height:460px}
 .tm-tree circle{transition:opacity .8s,r .8s,fill .8s}
 .tm-tree figcaption{font-size:13px;color:#c9c2b0;text-align:center;margin-top:8px}
 .tm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-top:30px;border-top:1px solid var(--line);margin-top:24px}

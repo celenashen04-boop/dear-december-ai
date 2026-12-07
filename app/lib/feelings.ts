@@ -31,3 +31,17 @@ export function photoFeeling(expressions: string[] = []): string | null {
   for (const e of expressions) { const f = EXPRESSION_FEELING[e]; if (f && (!best || votes[f] > votes[best])) best = f; }
   return best;
 }
+
+/** Tree votes for a list of letters (newest first), the same way /api/tree counts them:
+ *  the latest 24 letters each give 1 vote for their feeling, plus 1 for their photo's feeling. */
+export function treeVotes(letters: { emotion: string; photo?: boolean; faces?: string[] }[]) {
+  const counts: Record<string, number> = Object.fromEntries(TREE_FEELINGS.map(f => [f, 0]));
+  for (const l of letters.slice(0, 24)) {
+    const feeling = treeFeeling(l.emotion), photo = l.photo ? photoFeeling(l.faces) : null;
+    if (feeling && feeling in counts) counts[feeling]++;
+    if (photo && photo in counts) counts[photo]++;
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const warm = WARM_FEELINGS.reduce((a, f) => a + counts[f], 0);
+  return { counts, total, topWhite: total > 0 && warm / total > 0.5 };
+}

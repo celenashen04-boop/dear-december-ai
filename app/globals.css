@@ -69,3 +69,34 @@
 .reading-photo{margin:22px 0 0;padding:10px;background:#fff;border:1px solid #e2d9c8;box-shadow:0 5px 14px #5a422014;transform:rotate(-1deg)}
 .reading-photo img{width:100%;height:auto;display:block}
 .card-photo{width:calc(100% + 44px);margin:-19px -22px 14px;height:150px;object-fit:cover;display:block;border-bottom:1px solid #e0d6c4}
+
+/* ---- Globe: place search + the lit tree beside it ---- */
+.world-stage{grid-template-columns:minmax(120px,1fr) minmax(360px,600px) minmax(230px,1fr);align-items:center}
+.globe-column{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.globe-column .globe-container{width:100%}
+.search-box{position:relative;width:100%}
+.search-box input{width:100%;min-height:46px;padding:0 14px 0 40px;font:15px var(--sans);color:var(--ink);background:#fcf9f2;border:1px solid #d9d1c2;border-radius:24px}
+.search-box input::placeholder{color:#968b78}
+.search-box input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.search-icon{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:#968b78;pointer-events:none}
+.search-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#fffdf7;border:1px solid #ddd4c3;border-radius:8px;box-shadow:0 12px 30px #4a3f2f1f;max-height:320px;overflow:auto}
+.search-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;border-radius:5px;cursor:pointer;font-size:15px;color:var(--ink)}
+.search-list li small{font-size:12px;color:var(--muted);white-space:nowrap}
+.search-list li[aria-selected="true"]{background:#f1e9da}
+.search-list .search-empty{cursor:default;color:var(--muted)}
+.place-search{max-width:440px}
+.place-clear{background:none;border:0;padding:4px 8px;font:13px var(--sans);color:var(--red);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.city-search{flex:1;min-width:0}
+.city-search input{border-radius:3px;min-height:44px;font-size:14px}
+.world-tree{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.world-tree .tiny-label{font-size:10px;letter-spacing:1.5px;color:#8b806d;text-wrap:balance}
+.world-tree .tree-lights{width:100%;max-width:230px;height:auto;background:radial-gradient(circle at 50% 45%,#2b3328,#171b16);border-radius:6px;padding:14px 12px 8px}
+.world-tree .tree-lights circle{transition:opacity .8s,r .8s,fill .8s}
+.tree-key{list-style:none;margin:0;padding:0;width:100%;max-width:230px;display:grid;gap:8px}
+.tree-key li{display:flex;align-items:center;gap:9px;font-size:14px;color:#6f6a5c}
+.tree-key i{width:9px;height:9px;border-radius:50%;flex:none}
+.tree-key b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tree-note{margin:0;font-size:13px;line-height:1.45;color:var(--muted);max-width:230px}
+@media(max-width:1100px){.world-stage{grid-template-columns:110px minmax(340px,560px) 220px}}
+@media(max-width:850px){.world-stage{grid-template-columns:minmax(0,1fr)}.world-tree{margin-top:10px}.world-tree .tree-lights{max-width:260px}}
+@media(prefers-reduced-motion:reduce){.world-tree .tree-lights circle{transition:none}}
