@@ -109,8 +109,13 @@
 .globe-column{gap:0}
 .globe-column .place-search{margin-bottom:4px}
 /* Globe width follows the space left under the intro, so the page needs no vertical scroll. */
-.globe-column .globe-container{width:min(100%,max(300px,calc((100dvh - var(--landing-top,392px)) * 1.03)))}
-.globe-column .globe-loading{height:auto;aspect-ratio:600/580;width:min(100%,max(300px,calc((100dvh - var(--landing-top,392px)) * 1.03)))}
+.globe-column .globe-container{width:min(100%,max(300px,calc((100dvh - var(--landing-top,330px)) * 1.03)))}
+.globe-column .globe-loading{height:auto;aspect-ratio:600/580;width:min(100%,max(300px,calc((100dvh - var(--landing-top,330px)) * 1.03)))}
 .globe-info{margin-top:-30px;position:relative;z-index:2}
 .world-tree .tree-lights{max-width:min(230px,calc((100dvh - 420px) * .7))}
 @media(max-width:850px){.globe-column .globe-container,.globe-column .globe-loading{width:100%}.world-tree .tree-lights{max-width:260px}}
+/* No focus ring or tap highlight on the globe (it still turns with the arrow keys). */
+.globe-svg,.globe-svg:focus,.globe-svg:focus-visible{outline:none;-webkit-tap-highlight-color:transparent}
+.world-intro h1{margin-bottom:0}
+/* Bigger globe on large screens (its width still follows the window height). */
+@media(min-width:1101px){.world-stage{max-width:1440px;grid-template-columns:minmax(120px,1fr) minmax(360px,780px) minmax(240px,1fr)}}
