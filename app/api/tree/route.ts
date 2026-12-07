@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 
 /* Feed for the ESP32 tree. Public, read-only, no API key.
  * Each of the latest 24 letters is one ornament. A letter counts twice toward the tree:
- *   - its feeling (what the writer chose, suggested from their words + photo), and
+ *   - its feeling (read from the letter's words + photo when it was sent), and
  *   - its photo's feeling (what most faces in the photo look like), if it has a photo with faces.
  * `counts` adds those votes up for the 4 coloured feelings; `tender` and `mixed` letters are not one of the 4 LEDs. */
 export async function GET() {

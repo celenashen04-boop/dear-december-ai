@@ -113,13 +113,13 @@ void loop() {}</pre>
 <div class="scroll"><table class="feel">
 <thead><tr><th>Feeling</th><th>LED</th><th>Comes from</th></tr></thead>
 <tbody>
-<tr><td><span class="dot" style="background:#bf7460"></span>Joyful</td><td>13</td><td>letters marked joyful, happy faces</td></tr>
-<tr><td><span class="dot" style="background:#7c8d68"></span>Grateful</td><td>27</td><td>letters marked grateful, calm (neutral) faces</td></tr>
-<tr><td><span class="dot" style="background:#738eaa"></span>Homesick</td><td>33</td><td>letters marked homesick, sad / fearful / angry faces</td></tr>
-<tr><td><span class="dot" style="background:#b99543"></span>Hopeful</td><td>SCL 22</td><td>letters marked hopeful, surprised faces</td></tr>
+<tr><td><span class="dot" style="background:#bf7460"></span>Joyful</td><td>13</td><td>letters that read joyful, happy faces</td></tr>
+<tr><td><span class="dot" style="background:#7c8d68"></span>Grateful</td><td>27</td><td>letters that read grateful, calm (neutral) faces</td></tr>
+<tr><td><span class="dot" style="background:#738eaa"></span>Homesick</td><td>33</td><td>letters that read homesick, sad / fearful / angry faces</td></tr>
+<tr><td><span class="dot" style="background:#b99543"></span>Hopeful</td><td>SCL 22</td><td>letters that read hopeful, surprised faces</td></tr>
 <tr><td><span class="dot" style="background:#fff"></span>Top orb</td><td>14, 32, 15</td><td>white when joyful + grateful + hopeful are over half</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">Each of the latest 24 letters gives 1 vote for its feeling, plus 1 vote for its photo's feeling when the photo has faces. An LED gets brighter the bigger its share.</p>
+<p style="margin-top:12px">The site reads each letter's feeling from its words when it is sent (no picker). Each of the latest 24 letters gives 1 vote for that feeling, plus 1 vote for its photo's feeling when the photo has faces. An LED gets brighter the bigger its share.</p>
 <h2 style="margin-top:26px">Steps</h2>
 <ol class="steps">
 <li>Arduino IDE: install the <b>esp32 by Espressif</b> board package (3.x or newer) and the <b>ArduinoJson</b> library (v7) from the Library Manager.</li>
@@ -140,7 +140,7 @@ void loop() {}</pre>
  * No API key: /api/tree is public and read-only.
  *
  * The site counts each of the latest 24 letters twice:
- *   - the letter&#x27;s feeling (chosen by the writer, suggested from their words + photo)
+ *   - the letter&#x27;s feeling (read by the site from the letter&#x27;s words + photo when it is sent)
  *   - the photo&#x27;s feeling (what most faces in the photo look like), when there is one
  * and sends the totals in &quot;counts&quot;.
  *

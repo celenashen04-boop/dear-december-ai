@@ -52,15 +52,15 @@ Custom SVG artwork is authored for this project. Caveat, DM Sans, and Special El
 This copy adds AI feeling detection and runs fully on your own computer.
 
 - `npm run dev`, then open http://127.0.0.1:3000.
-- When a writer clicks **Fold & seal**, `POST /api/emotion` reads the letter and pre-selects a feeling with a "suggested" badge. The writer can still pick another one.
-- Model: `SamLowe/roberta-base-go_emotions-onnx`, run locally with `@huggingface/transformers` (no API key). It was trained on GoEmotions, 58k Reddit comments labelled with 27 emotions + neutral. Those labels are grouped into the site's feelings in `app/api/emotion/route.ts` (`FEELING_OF`). The first request downloads the model (~125 MB) into `.model-cache/`.
+- Writers don't pick a feeling. When a letter is sent, `/api/letters` reads it with a local model and saves one of the tree's 4 feelings (joyful, grateful, homesick, hopeful). `POST /api/emotion` with `{text}` shows what a letter would get.
+- Model: `SamLowe/roberta-base-go_emotions-onnx`, run locally with `@huggingface/transformers` (no API key). It was trained on GoEmotions, 58k Reddit comments labelled with 27 emotions + neutral. Those labels are grouped into the 4 tree feelings in `app/lib/letter-feeling.ts` (`WORD_FEELING`). The first request downloads the model (~125 MB) into `.model-cache/`.
 - Without `BLOB_READ_WRITE_TOKEN`, letters are saved as JSON files in `.local-data/` instead of Vercel Blob. Delete that folder to start over.
 
 ### Photos and face emotions (this copy)
 - On the letter page, writers can add an optional holiday photo or postcard (resized in the browser to max 1200px JPEG).
 - **Face finding:** MediaPipe Face Detector (BlazeFace short range) runs in the browser. Its wasm and model live in `public/mediapipe/`, so no request goes to Google.
 - **Face emotions:** `POST /api/face-emotion` with `{ faces: [dataURL, ...] }` (small face crops, max 8). Uses `Xenova/facial_emotions_image_detection` (ViT, 7 expressions) through transformers.js, on this computer, no key. Returns each face's expression and feeling plus an overall feeling. Every expression maps to one of the tree's 4 LED colours: happy → joyful, surprise → hopeful, neutral → grateful, sad/fear/angry/disgust → homesick.
-- The suggested feeling blends 70% the letter's words and 30% the faces.
+- Writers no longer pick a feeling: `/api/letters` reads it on the server (70% words, 30% faces) and saves one of the 4 tree feelings.
 - Photos are stored apart from letters (`photos/<id>.json`) and served at `GET /api/letters/<id>/photo`. The ESP32 `/api/tree` feed is unchanged.
 
 ### Tree feed for the ESP32 (this copy)

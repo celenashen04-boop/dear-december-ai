@@ -28,7 +28,7 @@ git clone https://github.com/celenashen04-boop/dear-december-ai.git
 | Hopeful | #b99543 | 22 (SCL) | twinkle |
 | Top orb | white (RGB on 14, 32, 15) | | on when joyful + grateful + hopeful are over half |
 
-The site also has **Tender** and **A little of everything (mixed)**. These have no LED.
+`data.ts` still defines **Tender** and **A little of everything (mixed)** so older letters display, but new letters only ever get one of the 4 tree feelings, and the globe key shows only those 4.
 
 ## 2. Repository layout
 
@@ -44,7 +44,8 @@ app/
   lib/feelings.ts           face expression → 4 tree feelings; photoFeeling()
   api/letters/route.ts      GET recent letters, POST a letter (optional photo)
   api/letters/[id]/photo    GET a letter's photo (JPEG)
-  api/emotion/route.ts      POST {text} → suggested feeling from words (local AI)
+  api/emotion/route.ts      POST {text, faces?} → the feeling a letter would get (testing)
+  lib/letter-feeling.ts     server: words + faces → one of the 4 tree feelings (used on send)
   api/face-emotion/route.ts POST {faces:[dataURL]} → expression + feeling per face (local AI)
   api/tree/route.ts         GET feed for the ESP32
 db/index.ts                 storage: Vercel Blob if BLOB_READ_WRITE_TOKEN is set, else JSON files in .local-data/
@@ -59,14 +60,15 @@ hardware/                   ESP32 sketch + wiring sheet (see section 5)
 
 There is no API key anywhere. Both models download once from Hugging Face into `.model-cache/` (about 200 MB), then run on the computer.
 
-**Words:** `POST /api/emotion`. This uses `SamLowe/roberta-base-go_emotions-onnx`, which knows 27 emotions plus neutral. They are grouped into the site's feelings:
-- joy, amusement, excitement, pride → joyful
-- gratitude, admiration, relief, approval → grateful
-- optimism, desire, curiosity → hopeful
-- sadness, grief, disappointment, remorse, nervousness, fear, embarrassment → homesick
-- love, caring → tender
+**Words:** `SamLowe/roberta-base-go_emotions-onnx`, which knows 27 emotions plus neutral, grouped into the 4 tree feelings:
+- joy, amusement, excitement, pride, love → joyful
+- gratitude, admiration, relief, approval, caring → grateful
+- optimism, curiosity, surprise → hopeful
+- sadness, grief, disappointment, remorse, nervousness, fear, embarrassment, anger, annoyance, disapproval, disgust → homesick
+- desire is split half hopeful, half homesick (wishing is often longing in these letters)
+- neutral, confusion, realization count for nothing
 
-If the result is weak or split between two feelings, it returns "mixed". Confidence is capped at 97%.
+`POST /api/emotion` with `{text, faces?}` returns the feeling a letter would get, for testing.
 
 **Photo faces:**
 1. **Browser (`lib/faces.ts`):** MediaPipe BlazeFace (short range) finds up to 8 faces and crops each one to 224 px.
@@ -77,7 +79,7 @@ If the result is weak or split between two feelings, it returns "mixed". Confide
    - sad, fear, angry, disgust → homesick
 3. **Photo feeling:** each face votes for its top expression, weighted by confidence.
 
-**Suggested feeling:** 70% words + 30% faces, shown as a "suggested" badge. The writer can always change it. Their choice is saved as `letter.emotion`.
+**The letter's feeling:** writers do not pick a feeling. When a letter is sent, `/api/letters` reads it on the server (`app/lib/letter-feeling.ts`): 70% words + 30% photo faces (words only if there is no photo with faces), and saves the top one of the 4 tree feelings as `letter.emotion`. If the word model fails, it uses the photo, else falls back to hopeful.
 
 ## 4. The ESP32 feed: `GET /api/tree`
 
@@ -139,7 +141,7 @@ npm run typecheck
 
 **Done and tested:**
 - Globe home page with a Write a letter button and an "i" info dialog.
-- AI suggestion from the letter's words.
+- No feeling picker: the server reads each letter's feeling (words + photo) when it is sent. Tested on sample letters (homesick, grateful, hopeful, joyful all correct).
 - Photo upload, sending, and display on cards and the reading dialog.
 - "No faces" path.
 - `/api/tree` counts.

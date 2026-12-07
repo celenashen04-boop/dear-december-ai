@@ -4,7 +4,7 @@
  * No API key: /api/tree is public and read-only.
  *
  * The site counts each of the latest 24 letters twice:
- *   - the letter's feeling (chosen by the writer, suggested from their words + photo)
+ *   - the letter's feeling (read by the site from the letter's words + photo when it is sent)
  *   - the photo's feeling (what most faces in the photo look like), when there is one
  * and sends the totals in "counts".
  *
