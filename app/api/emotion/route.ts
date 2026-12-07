@@ -1,15 +1,17 @@
 import { env, pipeline, type TextClassificationPipeline } from '@huggingface/transformers';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /* Reads a letter and suggests one of the site's six feelings.
  * Model: SamLowe/roberta-base-go_emotions (ONNX, runs on this computer, no API key).
  * It was trained on GoEmotions: 58k Reddit comments hand-labelled with 27 emotions + neutral.
  * The first request downloads the model (~125 MB) into .model-cache; later requests are fast. */
 const MODEL = 'SamLowe/roberta-base-go_emotions-onnx';
-env.cacheDir = join(process.cwd(), '.model-cache');
+// Deployed functions have a read-only project folder; only the temporary cache is writable.
+env.cacheDir = process.env.VERCEL ? join(tmpdir(), 'dear-december-models') : join(process.cwd(), '.model-cache');
 
 // Which GoEmotions labels count toward which Dear December feeling.
 const FEELING_OF: Record<string, string> = {
@@ -24,7 +26,10 @@ const FEELINGS = ['hopeful', 'joyful', 'grateful', 'homesick', 'tender'];
 
 const g = globalThis as unknown as { emotionModel?: Promise<TextClassificationPipeline> };
 const load = pipeline as unknown as (task: string, model: string, options: object) => Promise<TextClassificationPipeline>;
-const model = () => (g.emotionModel ??= load('text-classification', MODEL, { dtype: 'q8' }));
+const model = () => (g.emotionModel ??= load('text-classification', MODEL, { dtype: 'q8', device: 'cpu' }).catch(error => {
+  g.emotionModel = undefined;
+  throw error;
+}));
 
 export async function POST(request: Request) {
   let text = '';
