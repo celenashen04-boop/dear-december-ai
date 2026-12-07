@@ -33,18 +33,41 @@ const model = () => (g.emotionModel ??= load('text-classification', MODEL, { dty
   throw error;
 }));
 
+// A letter can carry more than one feeling: every feeling with at least this share of the
+// blended score is kept (the top one is always kept). 0.25 = a quarter of the letter's emotion.
+export const MIN_SHARE = 0.25;
+
 const empty = () => Object.fromEntries(TREE_FEELINGS.map(f => [f, 0])) as Record<string, number>;
 const top = (s: Record<string, number>) => Object.entries(s).sort((a, b) => b[1] - a[1])[0];
 
 /** Shares of the 4 feelings in the letter's words (sum to 1), plus the top raw labels. */
+// Split a letter into sentences (and "…, but …" halves) so one strong sentence can't drown out the others.
+const MAX_PARTS = 16;
+export function letterParts(text: string) {
+  const parts = text.slice(0, 1500).split(/(?<=[.!?\u3002\uff01\uff1f])\s+|\n+|;\s*|,?\s+but\s+/i)
+    .map(p => p.trim()).filter(p => p.replace(/[^\p{L}]/gu, '').length >= 3);
+  return parts.length ? parts.slice(0, MAX_PARTS) : [text.slice(0, 1500)];
+}
+
+/** Shares of the 4 feelings in the letter's words (sum to 1), plus the top raw labels.
+ *  Each sentence is read on its own; its feeling scores are added up as they are, so emotional
+ *  sentences count more than plain ones ("Merry Christmas everyone." adds almost nothing). */
 export async function wordFeelings(text: string) {
-  const out = await (await model())(text.slice(0, 1500), { top_k: 28 });
-  const labels = (Array.isArray(out[0]) ? out[0] : out) as { label: string; score: number }[];
+  const classify = await model();
   const s = empty();
-  for (const { label, score } of labels) if (WORD_FEELING[label]) s[WORD_FEELING[label]] += score;
+  const raw: Record<string, number> = {};
+  for (const part of letterParts(text)) {
+    const out = await classify(part, { top_k: 28 });
+    const labels = (Array.isArray(out[0]) ? out[0] : out) as { label: string; score: number }[];
+    for (const { label, score } of labels) {
+      if (WORD_FEELING[label]) s[WORD_FEELING[label]] += score;
+      raw[label] = Math.max(raw[label] ?? 0, score);
+    }
+  }
   const sum = Object.values(s).reduce((a, b) => a + b, 0) || 1;
   for (const k in s) s[k] /= sum;
-  return { scores: s, raw: labels.slice(0, 5).map(l => ({ label: l.label, score: Math.round(l.score * 100) / 100 })) };
+  const top = Object.entries(raw).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return { scores: s, raw: top.map(([label, score]) => ({ label, score: Math.round(score * 100) / 100 })) };
 }
 
 /** Shares of the 4 feelings across the photo's faces (one vote per face). */
@@ -55,7 +78,7 @@ export function faceFeelings(expressions: string[] = []) {
   return n ? s : null;
 }
 
-/** The letter's general feeling: one of joy, sadness, anger, surprise. */
+/** The letter's feelings: the top one (`feeling`) plus every other with ≥ MIN_SHARE (`feelings`, strongest first). */
 export async function letterFeeling(text: string, faceExpressions: string[] = []) {
   const faces = faceFeelings(faceExpressions);
   let words: Record<string, number> | null = null;
@@ -65,5 +88,7 @@ export async function letterFeeling(text: string, faceExpressions: string[] = []
   for (const k in s) s[k] = words && faces ? words[k] * 0.7 + faces[k] * 0.3 : (words ?? faces ?? s)[k];
   const [feeling, score] = top(s);
   // If neither the words nor the photo could be read, fall back to a gentle default.
-  return { feeling: score > 0 ? feeling : 'joy', scores: s, from: words && faces ? 'words+photo' : words ? 'words' : faces ? 'photo' : 'default' };
+  const main = score > 0 ? feeling : 'joy';
+  const feelings = score > 0 ? Object.entries(s).filter(([k, v]) => k === feeling || v >= MIN_SHARE).sort((a, b) => b[1] - a[1]).map(([k]) => k) : [main];
+  return { feeling: main, feelings, scores: s, from: words && faces ? 'words+photo' : words ? 'words' : faces ? 'photo' : 'default' };
 }

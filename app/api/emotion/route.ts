@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     const [result, words] = await Promise.all([letterFeeling(text, faces), wordFeelings(text)]);
     const round = (s: Record<string, number>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Math.round(v * 100) / 100]));
-    return Response.json({ feeling: result.feeling, from: result.from, scores: round(result.scores), raw: words.raw }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ feeling: result.feeling, feelings: result.feelings, from: result.from, scores: round(result.scores), raw: words.raw }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('emotion model error', error);
     return Response.json({ error: 'December could not read the feeling right now.' }, { status: 503 });

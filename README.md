@@ -54,7 +54,7 @@ Custom SVG artwork is authored for this project. Caveat, DM Sans, and Special El
 This copy adds AI feeling detection and runs fully on your own computer.
 
 - `npm run dev`, then open http://127.0.0.1:3000.
-- Writers don't pick a feeling. When a letter is sent, `/api/letters` reads it with a local model and saves one of the tree's 4 feelings: joy (red LED), sadness (green), anger (blue), surprise (yellow). `POST /api/emotion` with `{text}` shows what a letter would get.
+- Writers don't pick a feeling. When a letter is sent, `/api/letters` reads it sentence by sentence with a local model and saves every one of the tree's 4 feelings that makes up at least 25% of it (strongest first in `feelings`, strongest also in `emotion`): joy (red LED), sadness (green), anger (blue), surprise (yellow). `POST /api/emotion` with `{text}` shows what a letter would get.
 - Model: `SamLowe/roberta-base-go_emotions-onnx`, run locally with `@huggingface/transformers` (no API key). It was trained on GoEmotions, 58k Reddit comments labelled with 27 emotions + neutral. Those labels are grouped into the 4 tree feelings in `app/lib/letter-feeling.ts` (`WORD_FEELING`). The first request downloads the model (~125 MB) into `.model-cache/`.
 - Without `BLOB_READ_WRITE_TOKEN`, letters are saved as JSON files in `.local-data/` instead of Vercel Blob. Delete that folder to start over.
 
@@ -67,7 +67,7 @@ This copy adds AI feeling detection and runs fully on your own computer.
 
 ### Tree feed for the ESP32 (this copy)
 `GET /api/tree` is read-only and protected by the site's own API key: set `TREE_API_KEY` (make one with `openssl rand -hex 24`) in `.env.local` locally and in Vercel's Environment Variables, and send it in the `x-api-key` header. Wrong or missing key gives 401; if `TREE_API_KEY` is unset the feed is open (local testing only). Besides `ornaments`, it now returns:
-- `counts`: votes for joy, sadness, anger and surprise over the latest 24 letters. Each letter gives 1 vote for its feeling, plus 1 vote for its photo's feeling (most common face feeling) when it has a photo with faces.
+- `counts`: votes for joy, sadness, anger and surprise over the latest 24 letters. Each letter gives 1 vote to each of its feelings, plus 1 vote for its photo's feeling (most common face feeling) when it has a photo with faces.
 - `topWhite`: true when joy is more than half of the votes.
 - Per ornament: `feeling` and `photoFeeling`.
 

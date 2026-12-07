@@ -84,7 +84,13 @@ The AI models need no API key. Both models download once from Hugging Face into 
    - neutral → nothing
 3. **Photo feeling:** each face votes for its top expression, weighted by confidence.
 
-**The letter's feeling:** writers do not pick a feeling. When a letter is sent, `/api/letters` reads it on the server (`app/lib/letter-feeling.ts`): 70% words + 30% photo faces (words only if there is no photo with faces), and saves the top one of the 4 tree feelings as `letter.emotion`. If the word model fails, it uses the photo, else falls back to joy.
+**The letter's feelings:** writers do not pick a feeling. When a letter is sent, `/api/letters` reads it on the server (`app/lib/letter-feeling.ts`):
+- The words are read **sentence by sentence** (and "…, but …" halves), so one strong sentence can't drown out the others. Each sentence's scores are added as they are, so emotional sentences count more than plain ones.
+- Blend: 70% words + 30% photo faces (words only if there is no photo with faces).
+- A letter can have **more than one feeling**. Every feeling with at least 25% of the blended score is kept (`MIN_SHARE`). They are saved strongest first in `letter.feelings`, and the strongest is also saved as `letter.emotion`. Older letters have only `emotion`.
+- If the word model fails, it uses the photo, else falls back to joy.
+
+Examples: "I got the job, but I'm sad to leave my friends" → joy + sadness. "I'm furious my flight got cancelled. I'm heartbroken I'll miss Christmas" → sadness + anger. "Best party, love my family" → joy only.
 
 ## 4. The ESP32 feed: `GET /api/tree`
 
@@ -105,12 +111,12 @@ Read-only, `Cache-Control: no-store`, protected by the site's own API key (`x-ap
   "total": 7,
   "topWhite": true,
   "ornaments": [
-    { "id": "…", "ornament": 0, "feeling": "joy", "photoFeeling": "joy", "color": "#bf7460", "pattern": "bloom" }
+    { "id": "…", "ornament": 0, "feeling": "joy", "feelings": ["joy", "sadness"], "photoFeeling": "joy", "color": "#bf7460", "pattern": "bloom" }
   ]
 }
 ```
 
-**How the votes are counted:** each of the latest 24 letters gives 1 vote for its feeling. A letter whose photo has faces gives 1 more vote for the photo's feeling. Older letters count as the nearest new feeling; mixed is not counted.
+**How the votes are counted:** each of the latest 24 letters gives 1 vote to **each** of its feelings (a joy + sadness letter adds 1 to joy and 1 to sadness). A letter whose photo has faces gives 1 more vote for the photo's feeling. Older letters count as the nearest new feeling; mixed is not counted.
 
 **Top orb:** `topWhite` is true when joy is more than half of the votes.
 

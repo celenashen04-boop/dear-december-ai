@@ -46,3 +46,4 @@
 @media(max-width:860px){.tm-hero,.tm-grid{grid-template-columns:minmax(0,1fr)}.tm-tree{max-width:420px;margin:0 auto}}
 @media(max-width:600px){.tm-figs{grid-template-columns:minmax(0,1fr)}.tm-list li{grid-template-columns:28px minmax(0,1fr)}.tm-list li>span:last-child{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.tm-status.ok i{animation:none}.tm-tree circle,.tm-bar span{transition:none}}
+.tm-feel{margin-right:10px;white-space:nowrap}

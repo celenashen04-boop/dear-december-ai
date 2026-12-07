@@ -4,6 +4,7 @@ import { geoOrthographic, geoPath, geoGraticule10, geoDistance } from 'd3-geo';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { Artwork } from './Artwork';
 import { cities, emotions, type Letter } from '../lib/data';
+import { shownFeelings } from '../lib/feelings';
 export default function Globe({letters,onSelect,focusId,center}:{letters:Letter[];onSelect:(letter:Letter)=>void;focusId?:string;center?:[number,number]}){
   const [land,setLand]=useState<GeoPermissibleObjects|null>(null);
   const [angle,setAngle]=useState<[number,number]>([-12,-18]);
@@ -29,8 +30,8 @@ export default function Globe({letters,onSelect,focusId,center}:{letters:Letter[
       <path d={path(geoGraticule10())||''} fill="none" stroke="#a8ad95" strokeWidth=".6" opacity=".5"/>
       {land&&<path d={path(land)||''} fill="#a3af8e" stroke="#798a68" strokeWidth=".8" filter="url(#map-pencil)"/>}
       {visible.map((l,i)=>{const c=cities.find(c=>c.id===l.cityId)!;const p=projection([c.lng,c.lat])!;const offset=letters.filter(x=>x.cityId===l.cityId).findIndex(x=>x.id===l.id);return <g key={l.id} transform={`translate(${p[0]+(offset%3)*17-8},${p[1]-Math.floor(offset/3)*19})`} role="button" tabIndex={0} aria-label={`Read ${l.createdAt?'a letter':'an example letter'} from ${c.name}`} onClick={()=>onSelect(l)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(l)}}} className="globe-letter">
-        <title>{c.name} · {emotions.find(e=>e.id===l.emotion)?.label}</title>
-        <g className="floating-letter" style={{animationDelay:`-${i*.6}s`}}><ellipse cx="0" cy="12" rx="13" ry="3" fill="#384b30" opacity=".13"/><rect x="-18" y="-17" width="36" height="25" rx="2" fill="#fffaf0" stroke="#a96154" strokeWidth="1.1"/><path d="M-18-16L0-2L18-16M-17 7L-6-3M17 7L6-3" stroke="#b67b6c" fill="none" strokeWidth=".8"/><circle cy="-2" r="3" fill={emotions.find(e=>e.id===l.emotion)?.color}/>{l.id===focusId&&<circle cy="-4" r="28" className="new-letter-ring" fill="none" stroke="#ae6254" strokeDasharray="3 5"/>}</g>
+        <title>{c.name} · {shownFeelings(l).map(f=>emotions.find(e=>e.id===f)?.label).join(', ')}</title>
+        <g className="floating-letter" style={{animationDelay:`-${i*.6}s`}}><ellipse cx="0" cy="12" rx="13" ry="3" fill="#384b30" opacity=".13"/><rect x="-18" y="-17" width="36" height="25" rx="2" fill="#fffaf0" stroke="#a96154" strokeWidth="1.1"/><path d="M-18-16L0-2L18-16M-17 7L-6-3M17 7L6-3" stroke="#b67b6c" fill="none" strokeWidth=".8"/>{shownFeelings(l).map((f,i,all)=><circle key={f} cx={(i-(all.length-1)/2)*7} cy="-2" r={all.length>1?2.6:3} fill={emotions.find(e=>e.id===f)?.color}/>)}{l.id===focusId&&<circle cy="-4" r="28" className="new-letter-ring" fill="none" stroke="#ae6254" strokeDasharray="3 5"/>}</g>
       </g>})}
     </svg>
     {mapError&&<p role="status">The map could not load. Try refreshing the page.</p>}

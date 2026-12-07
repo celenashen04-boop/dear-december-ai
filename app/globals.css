@@ -119,3 +119,5 @@
 .world-intro h1{margin-bottom:0}
 /* Bigger globe on large screens (its width still follows the window height). */
 @media(min-width:1101px){.world-stage{max-width:1440px;grid-template-columns:minmax(120px,1fr) minmax(360px,780px) minmax(240px,1fr)}}
+.read-feeling{flex-wrap:wrap}.read-feeling-item{display:inline-flex;align-items:center;gap:7px;margin-right:14px}
+.read-feeling>.read-feeling-item{width:auto;height:auto;border-radius:0;display:inline-flex}.read-feeling-item>span{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}

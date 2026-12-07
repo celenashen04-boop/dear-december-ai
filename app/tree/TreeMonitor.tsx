@@ -9,7 +9,7 @@ import TreeLights, { pwm } from '../components/TreeLights';
 type Tree = {
   updatedAt: string; total: number; topWhite: boolean;
   counts: Record<string, number>;
-  ornaments: { id: string; ornament: number; feeling: string; photoFeeling: string | null; color: string }[];
+  ornaments: { id: string; ornament: number; feeling: string; feelings?: string[]; photoFeeling: string | null; color: string }[];
 };
 const LEDS = [
   { id: 'joy', pin: '13 · red' }, { id: 'sadness', pin: '27 · green' },
@@ -111,7 +111,7 @@ export default function TreeMonitor() {
           ? <p className="tm-empty">{tree ? 'No letters yet. Write one on the site and it appears here within 5 seconds.' : 'Waiting for data.'}</p>
           : <ol className="tm-list">{tree.ornaments.map(o => <li key={o.id}>
               <span className="tm-num">{o.ornament + 1}</span>
-              <span><i className="tm-dot" style={{ background: color(o.feeling) }} />{label(o.feeling)} <small>from the words</small></span>
+              <span>{(o.feelings?.length ? o.feelings : [o.feeling]).map(f => <span key={f} className="tm-feel"><i className="tm-dot" style={{ background: color(f) }} />{label(f)}</span>)} <small>from the words</small></span>
               <span>{o.photoFeeling ? <><i className="tm-dot" style={{ background: color(o.photoFeeling) }} />{label(o.photoFeeling)} <small>from the photo</small></> : <small>no photo with faces</small>}</span>
             </li>)}</ol>}
         <p className="tm-meta">{tree ? `Feed updated ${new Date(tree.updatedAt).toLocaleString()}` : ''}</p>

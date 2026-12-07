@@ -26,10 +26,10 @@ export async function POST(request:Request) {
     return Response.json({error:'That photo could not be attached. Try a smaller JPEG or PNG.'},{status:400});
   const faces = Array.isArray(data.faces) ? data.faces.filter((f:unknown)=>typeof f==='string' && /^[a-z]{3,10}$/.test(f)).slice(0,12) : [];
   try {
-    // The letter's feeling is read here from its words (+ photo faces), as one of the tree's 4 LED feelings.
-    const { feeling } = await letterFeeling(data.body.trim(), photo ? faces : []);
+    // The letter's feelings are read here from its words (+ photo faces): `emotion` is the strongest, `feelings` all of them.
+    const { feeling, feelings } = await letterFeeling(data.body.trim(), photo ? faces : []);
     if (photo) await photoStore.save(data.id, photo);
-    const letter = {id:data.id,body:data.body.trim(),emotion:feeling,sticker:data.sticker,cityId:data.cityId,createdAt:Date.now(),...(photo?{photo:true,faces}:{})};
+    const letter = {id:data.id,body:data.body.trim(),emotion:feeling,feelings,sticker:data.sticker,cityId:data.cityId,createdAt:Date.now(),...(photo?{photo:true,faces}:{})};
     const saved = await letterStore.save(letter);
     return Response.json({letter:saved},{status:201});
   } catch { return Response.json({error:'Your letter could not be sent yet. Your draft is still here; please try again.'},{status:503}); }

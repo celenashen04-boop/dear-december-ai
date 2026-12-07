@@ -1,6 +1,6 @@
 import { letterStore } from '@/db';
 import { emotions } from '@/app/lib/data';
-import { photoFeeling, treeFeeling, treeVotes } from '@/app/lib/feelings';
+import { letterFeelings, photoFeeling, treeFeeling, treeVotes } from '@/app/lib/feelings';
 import { createHash, timingSafeEqual } from 'node:crypto';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -9,8 +9,8 @@ export const runtime = 'nodejs';
  * API key: when the TREE_API_KEY environment variable is set, every request must send it
  * in an `x-api-key` header (or `?key=` in the URL). Without it the reply is 401.
  * Set TREE_API_KEY in .env.local (local) and in the Vercel project's Environment Variables (deployed).
- * Each of the latest 24 letters is one ornament. A letter counts twice toward the tree:
- *   - its feeling (read from the letter's words + photo when it was sent), and
+ * Each of the latest 24 letters is one ornament. A letter counts toward the tree with:
+ *   - 1 vote for each feeling it carries (read from its words + photo when it was sent; a letter can have several), and
  *   - its photo's feeling (what most faces in the photo look like), if it has a photo with faces.
  * `counts` adds those votes up for the 4 LED feelings: joy (red), sadness (green), anger (blue), surprise (yellow).
  * `topWhite` is true when joy is more than half of the votes. */
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       const feeling = treeFeeling(l.emotion);   // older letters (joyful, homesick, ...) count as the nearest of the 4
       const emotion = emotions.find(e => e.id === (feeling ?? l.emotion))!;
       const photo = l.photo ? photoFeeling(l.faces) : null;
-      return { id: l.id, ornament: index, feeling, photoFeeling: photo, color: emotion.color, pattern: emotion.pattern };
+      return { id: l.id, ornament: index, feeling, feelings: letterFeelings(l), photoFeeling: photo, color: emotion.color, pattern: emotion.pattern };
     });
     const { counts, total, topWhite } = treeVotes(rows);   // same counting as the home page tree
     return Response.json({ updatedAt: new Date().toISOString(), counts, total, topWhite, ornaments },

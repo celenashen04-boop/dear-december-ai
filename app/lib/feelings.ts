@@ -32,13 +32,22 @@ export function photoFeeling(expressions: string[] = []): string | null {
   return best;
 }
 
+/** A letter's tree feelings. Newer letters list several in `feelings`; older ones have only `emotion`. */
+export function letterFeelings(l: { emotion: string; feelings?: string[] }): string[] {
+  const list = l.feelings?.length ? l.feelings : [treeFeeling(l.emotion) ?? ''];
+  return [...new Set(list)].filter(f => (TREE_FEELINGS as readonly string[]).includes(f));
+}
+
+/** Feelings to show for a letter (falls back to its stored emotion, e.g. an old "mixed" letter). */
+export const shownFeelings = (l: { emotion: string; feelings?: string[] }) => { const f = letterFeelings(l); return f.length ? f : [l.emotion]; };
+
 /** Tree votes for a list of letters (newest first), the same way /api/tree counts them:
- *  the latest 24 letters each give 1 vote for their feeling, plus 1 for their photo's feeling. */
-export function treeVotes(letters: { emotion: string; photo?: boolean; faces?: string[] }[]) {
+ *  the latest 24 letters each give 1 vote to every feeling they carry, plus 1 for their photo's feeling. */
+export function treeVotes(letters: { emotion: string; feelings?: string[]; photo?: boolean; faces?: string[] }[]) {
   const counts: Record<string, number> = Object.fromEntries(TREE_FEELINGS.map(f => [f, 0]));
   for (const l of letters.slice(0, 24)) {
-    const feeling = treeFeeling(l.emotion), photo = l.photo ? photoFeeling(l.faces) : null;
-    if (feeling && feeling in counts) counts[feeling]++;
+    const photo = l.photo ? photoFeeling(l.faces) : null;
+    for (const f of letterFeelings(l)) counts[f]++;
     if (photo && photo in counts) counts[photo]++;
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);

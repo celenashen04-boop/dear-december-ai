@@ -46,7 +46,7 @@ export const cities = [
   ['osaka','Osaka','Japan',34.69,135.50], ['sydney','Sydney','Australia',-33.87,151.21],
   ['melbourne','Melbourne','Australia',-37.81,144.96], ['auckland','Auckland','New Zealand',-36.85,174.76],
 ].map(([id,name,country,lat,lng]) => ({id:String(id),name:String(name),country:String(country),lat:Number(lat),lng:Number(lng)}));
-export type Letter = {id:string;body:string;emotion:string;sticker:string;cityId:string;createdAt:number;photo?:boolean;faces?:string[]};
+export type Letter = {id:string;body:string;emotion:string;sticker:string;cityId:string;createdAt:number;photo?:boolean;faces?:string[];feelings?:string[]};
 export const sampleLetters: Letter[] = [
   {id:'example-taipei',body:'This year, I am finally coming home. I keep thinking about the sound of everyone talking over each other at dinner. Save me a seat. And maybe a second helping.',emotion:'joy',sticker:'bow',cityId:'taipei',createdAt:0},
   {id:'example-london',body:'The little things feel like the big things this December. A warm kitchen, a familiar song, a friend who calls just to say hello. I hope I remember to notice them.',emotion:'joy',sticker:'holly',cityId:'london',createdAt:0},
