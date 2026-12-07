@@ -18,7 +18,7 @@ env.cacheDir = process.env.VERCEL ? join(tmpdir(), 'dear-december-models') : joi
 // Every expression maps to one of the tree's 4 coloured feelings; see app/lib/feelings.ts.
 const FEELING_OF = EXPRESSION_FEELING;
 const FEELINGS = TREE_FEELINGS as readonly string[];
-const MAX_FACES = 8;
+const MAX_FACES = 12;
 
 const g = globalThis as unknown as { faceModel?: Promise<ImageClassificationPipeline> };
 const load = pipeline as unknown as (task: string, model: string, options: object) => Promise<ImageClassificationPipeline>;

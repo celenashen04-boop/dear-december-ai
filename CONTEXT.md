@@ -72,7 +72,7 @@ The AI models need no API key. Both models download once from Hugging Face into 
 `POST /api/emotion` with `{text, faces?}` returns the feeling a letter would get, for testing.
 
 **Photo faces:**
-1. **Browser (`lib/faces.ts`):** MediaPipe BlazeFace (short range) finds up to 8 faces and crops each one to 224 px.
+1. **Browser (`lib/faces.ts`):** MediaPipe BlazeFace (short range) finds up to 12 faces and crops each one to 224 px. BlazeFace shrinks what it sees to 128 px, so on its own it misses small faces in group photos. It therefore also scans the photo in overlapping tiles (2×2, 3×3, 4×4, 30% overlap), skips boxes cut by a tile edge, merges duplicates (keeps the surest), and drops boxes over 3× the typical face width (shadows, patterns). Tested on a night group photo of 11 people: 0 faces before, 9 after, in about 0.4 s.
 2. **Server (`POST /api/face-emotion`):** `Xenova/facial_emotions_image_detection` (ViT) reads each crop as one of 7 expressions. Each expression maps to one tree feeling:
    - happy → joy
    - sad, fear → sadness

@@ -24,7 +24,7 @@ export async function POST(request:Request) {
   const photo = data.photo == null ? null : String(data.photo);
   if (photo && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo) || photo.length > 600000))
     return Response.json({error:'That photo could not be attached. Try a smaller JPEG or PNG.'},{status:400});
-  const faces = Array.isArray(data.faces) ? data.faces.filter((f:unknown)=>typeof f==='string' && /^[a-z]{3,10}$/.test(f)).slice(0,8) : [];
+  const faces = Array.isArray(data.faces) ? data.faces.filter((f:unknown)=>typeof f==='string' && /^[a-z]{3,10}$/.test(f)).slice(0,12) : [];
   try {
     // The letter's feeling is read here from its words (+ photo faces), as one of the tree's 4 LED feelings.
     const { feeling } = await letterFeeling(data.body.trim(), photo ? faces : []);

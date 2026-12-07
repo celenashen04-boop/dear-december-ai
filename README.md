@@ -61,7 +61,7 @@ This copy adds AI feeling detection and runs fully on your own computer.
 ### Photos and face emotions (this copy)
 - On the letter page, writers can add an optional holiday photo or postcard (resized in the browser to max 1200px JPEG).
 - **Face finding:** MediaPipe Face Detector (BlazeFace short range) runs in the browser. Its wasm and model live in `public/mediapipe/`, so no request goes to Google.
-- **Face emotions:** `POST /api/face-emotion` with `{ faces: [dataURL, ...] }` (small face crops, max 8). Uses `Xenova/facial_emotions_image_detection` (ViT, 7 expressions) through transformers.js, on this computer, no key. Returns each face's expression and feeling plus an overall feeling. Expressions map to the tree's feelings: happy → joy, sad/fear → sadness, angry/disgust → anger, surprise → surprise; neutral counts for nothing.
+- **Face emotions:** `POST /api/face-emotion` with `{ faces: [dataURL, ...] }` (small face crops, max 12). Uses `Xenova/facial_emotions_image_detection` (ViT, 7 expressions) through transformers.js, on this computer, no key. Returns each face's expression and feeling plus an overall feeling. Expressions map to the tree's feelings: happy → joy, sad/fear → sadness, angry/disgust → anger, surprise → surprise; neutral counts for nothing.
 - Writers no longer pick a feeling: `/api/letters` reads it on the server (70% words, 30% faces) and saves one of the 4 tree feelings.
 - Photos are stored apart from letters (`photos/<id>.json`) and served at `GET /api/letters/<id>/photo`. The ESP32 `/api/tree` feed is unchanged.
 
