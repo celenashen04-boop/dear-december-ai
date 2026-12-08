@@ -141,3 +141,4 @@
 .emotion-slider input[type=range]::-moz-range-track{height:4px;background:#ded7c9;border:1px solid #c9beac;border-radius:10px}
 .emotion-slider input[type=range]::-moz-range-progress{height:4px;background:#ded7c9}
 .emotion-slider input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--slider-color);box-shadow:0 0 0 2px #faf6ed}
+.globe-city-label{font:600 10px var(--sans);fill:#8a5a48;paint-order:stroke;stroke:#f3efe3;stroke-width:3px;pointer-events:none;letter-spacing:.3px}
