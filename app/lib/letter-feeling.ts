@@ -10,21 +10,12 @@
 import { env, pipeline, type TextClassificationPipeline } from '@huggingface/transformers';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { EXPRESSION_FEELING, TREE_FEELINGS } from './feelings';
+import { EXPRESSION_FEELING, TREE_FEELINGS, WORD_FEELING } from './feelings';
 
 // Deployed functions have a read-only project folder; only the temporary cache is writable.
 env.cacheDir = process.env.VERCEL ? join(tmpdir(), 'dear-december-models') : join(process.cwd(), '.model-cache');
 const MODEL = 'SamLowe/roberta-base-go_emotions-onnx';
 
-// GoEmotions label -> tree feeling. neutral and desire (wanting, which can be happy or longing) count for nothing.
-const WORD_FEELING: Record<string, string> = {
-  joy: 'joy', amusement: 'joy', excitement: 'joy', pride: 'joy', love: 'joy', gratitude: 'joy',
-  admiration: 'joy', relief: 'joy', approval: 'joy', caring: 'joy', optimism: 'joy',
-  sadness: 'sadness', grief: 'sadness', disappointment: 'sadness', remorse: 'sadness',
-  fear: 'sadness', nervousness: 'sadness', embarrassment: 'sadness',
-  anger: 'anger', annoyance: 'anger', disgust: 'anger', disapproval: 'anger',
-  surprise: 'surprise', realization: 'surprise', curiosity: 'surprise', confusion: 'surprise',
-};
 
 const g = globalThis as unknown as { emotionModel?: Promise<TextClassificationPipeline> };
 const load = pipeline as unknown as (task: string, model: string, options: object) => Promise<TextClassificationPipeline>;
