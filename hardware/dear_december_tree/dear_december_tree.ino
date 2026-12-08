@@ -1,6 +1,6 @@
 /* Dear December tree: Adafruit Feather ESP32 V2
  *
- * Reads GET /api/tree from the Dear December site every 2 seconds.
+ * Reads GET /api/tree from the Dear December site every 15 seconds.
  * Tree API key is supplied through local wifi_secrets.h.
  * Standalone operation: USB wall power, configured Wi-Fi, and the live site.
  * No computer, local server, or open Serial Monitor is required after uploading.
@@ -70,7 +70,7 @@ volatile bool networkTimeSynced = false;
 unsigned long lastWifiRetry = 0;
 unsigned long lastApiPoll = 0;
 const unsigned long WIFI_RETRY_MS = 30000;
-const unsigned long API_POLL_MS = 2000;
+const unsigned long API_POLL_MS = 15000;   // the site caches the feed for 15 s, so polling faster shows nothing new and uses up the free tier
 
 // GTS Root R1: the trust anchor for the site's current Google Trust Services TLS chain.
 // Source: https://pki.goog/repo/certs/gtsr1.pem (valid until 2036-06-22).

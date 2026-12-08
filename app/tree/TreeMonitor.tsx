@@ -1,5 +1,5 @@
 'use client';
-/* Live monitor for GET /api/tree: the same data the ESP32 reads, polled every 5 seconds.
+/* Live monitor for GET /api/tree: the same data the ESP32 reads, polled every 15 seconds.
  * Shows each LED at the brightness the sketch would use (12 + 243 × share, out of 255),
  * the top orb, the vote counts, and the latest ornaments. The API key is kept only in this browser. */
 import { useCallback, useEffect, useState } from 'react';
@@ -17,7 +17,7 @@ const LEDS = [
   { id: 'anger', pin: '27 · green' }, { id: 'surprise', pin: '15 · yellow' },
 ];
 const KEY_STORE = 'dear-december-tree-key';
-const POLL_MS = 5000;
+const POLL_MS = 15000;
 
 const label = (id: string | null) => TREE_LABELS[id ?? ''] ?? emotions.find(e => e.id === id)?.label ?? '—';
 const color = (id: string | null) => emotions.find(e => e.id === id)?.color ?? '#9b8d7d';
@@ -69,7 +69,7 @@ export default function TreeMonitor() {
     <section className="tm-hero">
       <div className="tm-copy">
         <h1>{status.code === 401 && !tree ? 'Add the API key to see the tree' : !tree ? 'Waiting for the tree feed' : total === 0 ? 'No letters yet, so the tree is resting' : tree.topWhite ? 'The tree is glowing white on top' : 'The tree is lit, the top is off'}</h1>
-        <p>This page reads <code>/api/tree</code> every 5 seconds, the same feed the ESP32 reads, and shows what each light would do.</p>
+        <p>This page reads <code>/api/tree</code> every 15 seconds, the same feed the ESP32 reads, and shows what each light would do.</p>
         <div className="tm-figs">
           <div><b>{tree ? tree.ornaments.length : '—'}</b><span>letters in the feed (latest 24)</span></div>
           <div><b>{tree ? total : '—'}</b><span>votes (letters + photos)</span></div>
@@ -109,7 +109,7 @@ export default function TreeMonitor() {
       <div>
         <h2>Latest letters in the feed</h2>
         {!tree || tree.ornaments.length === 0
-          ? <p className="tm-empty">{tree ? 'No letters yet. Write one on the site and it appears here within 5 seconds.' : 'Waiting for data.'}</p>
+          ? <p className="tm-empty">{tree ? 'No letters yet. Write one on the site and it appears here within about 30 seconds.' : 'Waiting for data.'}</p>
           : <ol className="tm-list">{tree.ornaments.map(o => <li key={o.id}>
               <span className="tm-num">{o.ornament + 1}</span>
               <span>{(o.feelings?.length ? o.feelings : [o.feeling]).map(f => <span key={f} className="tm-feel"><i className="tm-dot" style={{ background: color(f) }} />{label(f)}</span>)} <small>from the words</small></span>
