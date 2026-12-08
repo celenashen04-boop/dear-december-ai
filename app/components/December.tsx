@@ -9,7 +9,7 @@ import { useTreeSimulation } from '../hooks/useTreeSimulation';
 import { findFaces, readFaces, shrinkPhoto, type Box, type FaceRead } from '../lib/faces';
 import dynamic from 'next/dynamic';
 import { Artwork, PostalHouse, SmallIcon } from './Artwork';
-import { cities, emotions, sampleLetters, stickers, type Letter } from '../lib/data';
+import { cities, emotions, stickers, type Letter } from '../lib/data';
 const Globe = dynamic(()=>import('./Globe'),{ssr:false,loading:()=> <div className="globe-loading">Unfolding the world…</div>});
 const prompts=['This year, I am carrying…','If I could be anywhere this Christmas…','Something I wish I could say is…','A little thing I am grateful for…','To someone far away…'];
 export default function December(){
@@ -43,7 +43,7 @@ export default function December(){
   function nextStep(){if(body.trim().length<10)return;setStep('seal');setError('');requestAnimationFrame(()=>top.current?.focus());window.scrollTo({top:0,behavior:'smooth'})}
   function locate(){setError('');if(!navigator.geolocation){setError('Search for your nearest city instead.');return}setLocating(true);navigator.geolocation.getCurrentPosition(p=>{const rad=Math.PI/180;const nearest=cities.reduce((best,c)=>{const distance=(city:typeof c)=>Math.sin((city.lat-p.coords.latitude)*rad/2)**2+Math.cos(city.lat*rad)*Math.cos(p.coords.latitude*rad)*Math.sin((city.lng-p.coords.longitude)*rad/2)**2;return distance(c)<distance(best)?c:best},cities[0]);setCityId(nearest.id);setLocating(false)},()=>{setLocating(false);setError('Location was not shared. You can search for your nearest city instead.')},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})}
   async function sendLetter(){if(!cityId||posting)return;setPosting(true);setError('');if(!draftId.current)draftId.current=crypto.randomUUID();try{localStorage.setItem('dear-december-draft-v1',JSON.stringify({body,sticker,cityId,id:draftId.current}))}catch{}try{const r=await fetch('/api/letters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:draftId.current,body,sticker,cityId,...(photo?{photo,faces:faceRead?.faces.map(f=>f.expression)??[]}:{})})});const data=await r.json() as {letter:Letter;error?:string};if(!r.ok)throw Error(data.error||'Your letter could not be sent. Please try again.');setLetters(current=>[data.letter,...current.filter(l=>l.id!==data.letter.id)]);setSentId(data.letter.id);setLoaded(true);setBody('');removePhoto();setStep('write');draftId.current='';try{localStorage.removeItem('dear-december-draft-v1')}catch{}navigate('world')}catch(e){setError(e instanceof Error?e.message:'Your draft is still here. Please try again.')}finally{setPosting(false)}}
-  const displayLetters=letters.length?letters:sampleLetters;
+  const displayLetters=letters;
   const selectedCity=cities.find(c=>c.id===cityId);
   // The place searched above the globe, and how its letters light the tree.
   const [place,setPlace]=useState<Place>(WORLD);

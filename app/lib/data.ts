@@ -47,10 +47,3 @@ export const cities = [
   ['melbourne','Melbourne','Australia',-37.81,144.96], ['auckland','Auckland','New Zealand',-36.85,174.76],
 ].map(([id,name,country,lat,lng]) => ({id:String(id),name:String(name),country:String(country),lat:Number(lat),lng:Number(lng)}));
 export type Letter = {id:string;body:string;emotion:string;sticker:string;cityId:string;createdAt:number;photo?:boolean;faces?:string[];feelings?:string[]};
-export const sampleLetters: Letter[] = [
-  {id:'example-taipei',body:'This year, I am finally coming home. I keep thinking about the sound of everyone talking over each other at dinner. Save me a seat. And maybe a second helping.',emotion:'joy',sticker:'bow',cityId:'taipei',createdAt:0},
-  {id:'example-london',body:'The little things feel like the big things this December. A warm kitchen, a familiar song, a friend who calls just to say hello. I hope I remember to notice them.',emotion:'joy',sticker:'holly',cityId:'london',createdAt:0},
-  {id:'example-berkeley',body:'My first Christmas far from home. I am learning that you can love the place you are in and still miss the place you came from. Sending a little light across the ocean.',emotion:'sadness',sticker:'star',cityId:'berkeley',createdAt:0},
-  {id:'example-sydney',body:'To whoever needs to hear it: you do not have to have everything figured out by the end of the year. There is still so much good ahead of us.',emotion:'joy',sticker:'heart',cityId:'sydney',createdAt:0},
-  {id:'example-new-york',body:'Some people are missing from our table this year. I am keeping their stories close, and making their favorite cookies. Love always finds a way to stay.',emotion:'joy',sticker:'orange',cityId:'new-york',createdAt:0},
-];
