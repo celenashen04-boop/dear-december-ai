@@ -8,10 +8,12 @@ import { createLetterStore, type JsonStorage } from './letter-store';
 // Deployed: private Vercel Blob storage (needs BLOB_READ_WRITE_TOKEN).
 const blobStorage: JsonStorage = {
   async read(path) {
-    const result = await get(path, { access: 'private', useCache: false });
+    // Ask for the file uncompressed: a gzipped reply (files over ~1 KB) comes with a weak W/"…" ETag,
+    // and a conditional write with a weak ETag always fails with "Precondition failed: ETag mismatch".
+    const result = await get(path, { access: 'private', useCache: false, headers: { 'accept-encoding': 'identity' } });
     if (!result) return null;
     if (result.statusCode !== 200) throw new Error('Unable to read letter storage');
-    return { value: await new Response(result.stream).json(), etag: result.blob.etag };
+    return { value: await new Response(result.stream).json(), etag: result.blob.etag.replace(/^W\//, '') };
   },
   async write(path, value, etag) {
     await put(path, JSON.stringify(value), {
