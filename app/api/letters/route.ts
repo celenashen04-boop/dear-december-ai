@@ -25,12 +25,20 @@ export async function POST(request:Request) {
   if (photo && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo) || photo.length > 600000))
     return Response.json({error:'That photo could not be attached. Try a smaller JPEG or PNG.'},{status:400});
   const faces = Array.isArray(data.faces) ? data.faces.filter((f:unknown)=>typeof f==='string' && /^[a-z]{3,10}$/.test(f)).slice(0,12) : [];
+  let stage = 'emotion';
   try {
     // The letter's feelings are read here from its words (+ photo faces): `emotion` is the strongest, `feelings` all of them.
     const { feeling, feelings } = await letterFeeling(data.body.trim(), photo ? faces : []);
+    stage = 'photo';
     if (photo) await photoStore.save(data.id, photo);
     const letter = {id:data.id,body:data.body.trim(),emotion:feeling,feelings,sticker:data.sticker,cityId:data.cityId,createdAt:Date.now(),...(photo?{photo:true,faces}:{})};
+    stage = 'storage';
     const saved = await letterStore.save(letter);
     return Response.json({letter:saved},{status:201});
-  } catch { return Response.json({error:'Your letter could not be sent yet. Your draft is still here; please try again.'},{status:503}); }
+  } catch (error) {
+    const name = error instanceof Error ? error.constructor.name : 'UnknownError';
+    const code = /^[A-Za-z]+Error$/.test(name) ? name : 'StorageError';
+    console.error('letter-send-failed', { stage, code });
+    return Response.json({error:`Your letter could not be sent yet (${stage}/${code}). Your draft is still here; please try again.`},{status:503});
+  }
 }
