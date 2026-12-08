@@ -38,7 +38,8 @@ export async function POST(request:Request) {
   } catch (error) {
     const name = error instanceof Error ? error.constructor.name : 'UnknownError';
     const code = /^[A-Za-z]+Error$/.test(name) ? name : 'StorageError';
-    console.error('letter-send-failed', { stage, code });
+    // The class name is often shortened by the production build, so also log the real message (server logs only, never sent to the browser).
+    console.error('letter-send-failed', { stage, code, name, message: error instanceof Error ? error.message : String(error) });
     return Response.json({error:`Your letter could not be sent yet (${stage}/${code}). Your draft is still here; please try again.`},{status:503});
   }
 }
