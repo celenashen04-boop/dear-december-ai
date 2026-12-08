@@ -121,3 +121,16 @@
 @media(min-width:1101px){.world-stage{max-width:1440px;grid-template-columns:minmax(120px,1fr) minmax(360px,780px) minmax(240px,1fr)}}
 .read-feeling{flex-wrap:wrap}.read-feeling-item{display:inline-flex;align-items:center;gap:7px;margin-right:14px}
 .read-feeling>.read-feeling-item{width:auto;height:auto;border-radius:0;display:inline-flex}.read-feeling-item>span{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* Shared showcase controls, drawn as a small paper note beside the globe. */
+.world-stage{grid-template-columns:minmax(190px,230px) minmax(320px,620px) minmax(155px,190px);max-width:1160px;gap:20px}
+.emotion-simulator{align-self:center;padding:22px 18px;background:#faf6edb3;border:1px solid #d9cdb9;border-radius:4px 12px 5px 9px;box-shadow:3px 4px 0 #bca98c15;color:#6f6255;text-align:left}
+.emotion-simulator h2{font:italic 28px/1.1 var(--serif);color:#9a6552;margin:12px 0}
+.emotion-simulator p{font-size:12px;line-height:1.6;margin:10px 0}
+.simulation-badge{display:inline-block;font-size:10px;letter-spacing:.4px;border:1px solid #c6cbb5;border-radius:20px;padding:5px 9px;background:#e9eddf;color:#596c48}
+.simulation-badge.is-simulating{background:#f5e5b8;color:#846a31;border-color:#dec684}
+.emotion-simulator fieldset{border:0;padding:10px 0;margin:0;min-width:0}
+.emotion-slider{display:block;margin:13px 0}.emotion-slider>span{display:flex;align-items:center;gap:6px;font-size:11px}.emotion-slider i{width:8px;height:8px;border-radius:50%;background:var(--slider-color);flex:none}.emotion-slider output{margin-left:auto;font-variant-numeric:tabular-nums}.emotion-slider input{display:block;width:100%;min-height:28px;margin:4px 0 0;accent-color:var(--slider-color);cursor:pointer}
+.simulation-reset{width:100%;padding:10px;border:1px solid #b2927b;border-radius:4px;color:#8d5b48;background:transparent;font:inherit;font-size:12px;cursor:pointer}.simulation-reset:disabled{opacity:.45;cursor:default}.emotion-simulator .simulation-help{font-size:10px}.emotion-simulator .simulation-status{font-size:10px;color:#62734e;min-height:30px}.simulation-status.has-error{color:#a34a39}
+.emotion-slider input:focus-visible,.simulation-reset:focus-visible{outline:2px solid #946a52;outline-offset:3px}
+@media(max-width:850px){.world-stage{grid-template-columns:1fr;max-width:620px}.emotion-simulator{width:100%;max-width:440px;justify-self:center;order:2}.globe-column{order:0}.world-tree{order:1}.emotion-simulator fieldset{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.emotion-simulator h2{font-size:26px}}

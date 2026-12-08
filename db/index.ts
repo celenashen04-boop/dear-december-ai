@@ -2,6 +2,7 @@ import { get, put } from '@vercel/blob';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { createSimulationStore } from './simulation-store';
 import { createLetterStore, type JsonStorage } from './letter-store';
 
 // Deployed: private Vercel Blob storage (needs BLOB_READ_WRITE_TOKEN).
@@ -46,6 +47,7 @@ const fileStorage: JsonStorage = {
 };
 
 const storage = process.env.BLOB_READ_WRITE_TOKEN ? blobStorage : fileStorage;
+export const simulationStore = createSimulationStore(storage);
 export const letterStore = createLetterStore(storage);
 
 // Optional photo/postcard for a letter, kept apart from the letter index so the index stays small.

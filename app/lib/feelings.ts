@@ -27,7 +27,7 @@ export const TREE_FEELINGS = ['joy', 'sadness', 'anger', 'surprise'] as const;
 /** Display labels for combined letter/tree channels; facial labels stay separate. */
 export const TREE_LABELS: Record<string, string> = { joy: 'Joy', sadness: 'Sadness', anger: 'Anger', surprise: 'Grateful / surprised' };
 /** Feelings that light the top orb white when they are over half of the votes. */
-export const WARM_FEELINGS = ['joy'] as const;
+export const WARM_FEELINGS = ['joy', 'surprise'] as const;
 /** Letters saved before the 4 changed: count them as the nearest current feeling ('' = not counted). */
 export const LEGACY_FEELING: Record<string, string> = {
   joyful: 'joy', grateful: 'surprise', tender: 'joy', hopeful: 'joy',
@@ -62,6 +62,10 @@ export function treeVotes(letters: { emotion: string; feelings?: string[]; photo
     for (const f of letterFeelings(l)) counts[f]++;
     if (photo && photo in counts) counts[photo]++;
   }
+  return votesFromCounts(counts);
+}
+
+export function votesFromCounts(counts: Record<string, number>) {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const warm = WARM_FEELINGS.reduce((a, f) => a + counts[f], 0);
   return { counts, total, topWhite: total > 0 && warm / total > 0.5 };

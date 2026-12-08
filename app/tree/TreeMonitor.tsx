@@ -3,22 +3,23 @@
  * Shows each LED at the brightness the sketch would use (12 + 243 × share, out of 255),
  * the top orb, the vote counts, and the latest ornaments. The API key is kept only in this browser. */
 import { useCallback, useEffect, useState } from 'react';
+import { TREE_LABELS } from '../lib/feelings';
 import { emotions } from '../lib/data';
 import TreeLights, { pwm } from '../components/TreeLights';
 
 type Tree = {
-  updatedAt: string; total: number; topWhite: boolean;
+  mode?: 'live' | 'simulation'; updatedAt: string; total: number; topWhite: boolean;
   counts: Record<string, number>;
   ornaments: { id: string; ornament: number; feeling: string; feelings?: string[]; photoFeeling: string | null; color: string }[];
 };
 const LEDS = [
-  { id: 'joy', pin: '13 · red' }, { id: 'sadness', pin: '27 · green' },
-  { id: 'anger', pin: '33 · blue' }, { id: 'surprise', pin: '22 · yellow' },
+  { id: 'joy', pin: '32 · red' }, { id: 'sadness', pin: '27 · green' },
+  { id: 'anger', pin: '13 · blue' }, { id: 'surprise', pin: '15 · yellow' },
 ];
 const KEY_STORE = 'dear-december-tree-key';
 const POLL_MS = 5000;
 
-const label = (id: string | null) => emotions.find(e => e.id === id)?.label ?? '—';
+const label = (id: string | null) => TREE_LABELS[id ?? ''] ?? emotions.find(e => e.id === id)?.label ?? '—';
 const color = (id: string | null) => emotions.find(e => e.id === id)?.color ?? '#9b8d7d';
 
 export default function TreeMonitor() {
@@ -39,8 +40,8 @@ export default function TreeMonitor() {
       setRaw(text);
       if (r.status === 401) { setStatus({ code: 401, text: 'API key missing or wrong', at }); return; }
       if (!r.ok) { setStatus({ code: r.status, text: 'The site answered with an error', at }); return; }
-      setTree(JSON.parse(text) as Tree);
-      setStatus({ code: 200, text: 'Live', at });
+      const data = JSON.parse(text) as Tree; setTree(data);
+      setStatus({ code: 200, text: data.mode === 'simulation' ? 'Simulation' : 'Live', at });
     } catch { setStatus({ code: null, text: 'Could not reach the site', at }); }
   }, [key]);
 
@@ -54,7 +55,7 @@ export default function TreeMonitor() {
 
   const total = tree ? Object.values(tree.counts).reduce((a, b) => a + b, 0) : 0;
   const share = (id: string) => (tree && total ? (tree.counts[id] ?? 0) / total : 0);
-  const warm = tree ? (tree.counts.joy ?? 0) : 0;
+  const warm = tree ? ((tree.counts.joy ?? 0) + (tree.counts.surprise ?? 0)) : 0;
   const ok = status.code === 200;
 
   return <main className="tm">
@@ -72,7 +73,7 @@ export default function TreeMonitor() {
         <div className="tm-figs">
           <div><b>{tree ? tree.ornaments.length : '—'}</b><span>letters in the feed (latest 24)</span></div>
           <div><b>{tree ? total : '—'}</b><span>votes (letters + photos)</span></div>
-          <div><b>{tree && total ? `${Math.round(warm / total * 100)}%` : '—'}</b><span>joy. Over 50% lights the top</span></div>
+          <div><b>{tree && total ? `${Math.round(warm / total * 100)}%` : '—'}</b><span>red + yellow. Over 50% lights the top</span></div>
         </div>
       </div>
 

@@ -1,9 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { shownFeelings, TREE_FEELINGS, TREE_LABELS, treeVotes } from '../lib/feelings';
+import { shownFeelings, TREE_FEELINGS, TREE_LABELS } from '../lib/feelings';
 import { places, WORLD, type Place } from '../lib/regions';
 import SearchBox from './SearchBox';
 import TreeLights from './TreeLights';
+import EmotionSimulator from './EmotionSimulator';
+import { useTreeSimulation } from '../hooks/useTreeSimulation';
 import { findFaces, readFaces, shrinkPhoto, type Box, type FaceRead } from '../lib/faces';
 import dynamic from 'next/dynamic';
 import { Artwork, PostalHouse, SmallIcon } from './Artwork';
@@ -45,8 +47,8 @@ export default function December(){
   const selectedCity=cities.find(c=>c.id===cityId);
   // The place searched above the globe, and how its letters light the tree.
   const [place,setPlace]=useState<Place>(WORLD);
-  const placeLetters=useMemo(()=>displayLetters.filter(l=>place.cityIds.includes(l.cityId)),[displayLetters,place]);
-  const votes=useMemo(()=>treeVotes(placeLetters),[placeLetters]);
+  const tree = useTreeSimulation();
+  const votes = tree.votes;
   const cityOptions=useMemo(()=>[...cities].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({id:c.id,label:c.name,sub:c.country})),[]);
   return <div className="site-shell">
     {view!=='world'&&<header className="site-header"><a className="wordmark" href="#write" onClick={e=>{e.preventDefault();navigate('write')}}><Artwork kind="sprig"/><span>dear december<span className="wordmark-star">✧</span></span></a>
@@ -75,7 +77,7 @@ export default function December(){
       {view==='world'&&<>
         <section className="intro world-intro"><span className="eyebrow">MANY PLACES. ALL KINDS OF FEELINGS.</span><h1>A world of little letters.</h1><button className="primary-button world-cta" onClick={()=>navigate('write')}>Write a letter <SmallIcon name="mail"/></button></section>
         {sentId&&<div className="sent-banner" role="status"><SmallIcon name="mail"/> Your letter is out in the world. <button onClick={()=>{const l=letters.find(l=>l.id===sentId);if(l)setSelected(l)}}>Find my letter</button><button aria-label="Dismiss confirmation" className="dismiss" onClick={()=>setSentId(undefined)}>×</button></div>}
-        <div className="world-stage"><div className="world-side-note"><Artwork kind="envelope"/><p>Little pieces of us,<br/>finding each other.</p></div><div className="globe-column"><SearchBox className="place-search" options={places} value={place.id==='world'?undefined:place} onPick={setPlace} label="Search a city or region" placeholder="Search a city or region"/>{place.id!=='world'&&<button className="place-clear" onClick={()=>setPlace(WORLD)}>Show the whole world</button>}<Globe letters={displayLetters} onSelect={setSelected} focusId={sentId||displayLetters[0]?.id} center={place.id==='world'?undefined:place.center}/><button className="info-button globe-info" onClick={()=>setInfo(true)} aria-label="About this project">i</button></div><aside className="world-tree" aria-live="polite"><span className="tiny-label">HOW {place.id==='world'?'THE WORLD':place.label.toUpperCase()} FEELS</span><TreeLights counts={votes.counts} topWhite={votes.topWhite} label={`Christmas tree lit by the feelings of ${place.id==='world'?'every letter':`letters from ${place.label}`}`}/><ul className="tree-key">{TREE_FEELINGS.map(f=>{const e=emotions.find(e=>e.id===f)!;const share=votes.total?Math.round((votes.counts[f]??0)/votes.total*100):0;return <li key={f}><i style={{background:e.color}}/>{TREE_LABELS[f]}<b>{share}%</b></li>})}</ul><p className="tree-note">{placeLetters.length===0?`No letters from ${place.label} yet.`:votes.topWhite?'Mostly joy, so the star is glowing.':`${Math.min(placeLetters.length,24)} ${placeLetters.length===1?'letter':'letters'} lighting the tree.`}</p></aside></div>
+        <div className="world-stage"><EmotionSimulator tree={tree}/><div className="globe-column"><SearchBox className="place-search" options={places} value={place.id==='world'?undefined:place} onPick={setPlace} label="Search a city or region" placeholder="Search a city or region"/>{place.id!=='world'&&<button className="place-clear" onClick={()=>setPlace(WORLD)}>Show the whole world</button>}<Globe letters={displayLetters} onSelect={setSelected} focusId={sentId||displayLetters[0]?.id} center={place.id==='world'?undefined:place.center}/><button className="info-button globe-info" onClick={()=>setInfo(true)} aria-label="About this project">i</button></div><aside className="world-tree" aria-live="polite"><span className="tiny-label">{tree.simulated ? 'OUR WHAT-IF TREE' : 'HOW THE WORLD FEELS'}</span><TreeLights counts={votes.counts} topWhite={votes.topWhite} label={tree.simulated ? 'Tree showing simulated emotion ratios' : 'Tree showing live global emotion ratios'}/><ul className="tree-key">{TREE_FEELINGS.map(f=>{const e=emotions.find(e=>e.id===f)!;const share=votes.total?Math.round((votes.counts[f]??0)/votes.total*100):0;return <li key={f}><i style={{background:e.color}}/>{TREE_LABELS[f]}<b>{share}%</b></li>})}</ul><p className="tree-note">{votes.topWhite ? 'Red + yellow are over 50%, so the star is glowing.' : 'The star glows when red + yellow are over 50%.'}</p></aside></div>
       </>}
       
     </main>

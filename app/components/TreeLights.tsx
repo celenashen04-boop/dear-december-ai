@@ -1,6 +1,6 @@
 'use client';
 /* The desk tree drawn with its 4 ornaments lit like the real LEDs:
- * each glows at 12 + 243 × its feeling's share of the votes (out of 255), the top orb is white when joy is over half.
+ * each glows at 12 + 243 × its feeling's share of the votes (out of 255), the top orb is white when joy + surprise are over half.
  * Used on the home page (per place) and on /tree (the ESP32 feed). */
 import { useId } from 'react';
 import { emotions } from '../lib/data';

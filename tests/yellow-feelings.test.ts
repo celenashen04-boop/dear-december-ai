@@ -13,13 +13,13 @@ test('old grateful letters and multi-feeling letters map to yellow once', () => 
  assert.deepEqual(letterFeelings({emotion:'grateful'}),['surprise']);
  assert.deepEqual(letterFeelings({emotion:'grateful',feelings:['grateful','surprise','joy']}),['surprise','joy']);
 });
-test('tree combines letter gratitude and surprised photos without making gratitude happy', () => {
+test('tree combines letter gratitude and surprised photos while preserving their separate channels', () => {
  const votes=treeVotes([
   {emotion:'grateful',photo:true,faces:['surprise']},
   {emotion:'joy',photo:true,faces:['happy']},
  ]);
  assert.deepEqual(votes.counts,{joy:2,sadness:0,anger:0,surprise:2});
  assert.equal(votes.total,4);
- assert.equal(votes.topWhite,false);
+ assert.equal(votes.topWhite,true);
  assert.equal(treeVotes([{emotion:'joy'},{emotion:'joy'},{emotion:'grateful'}]).topWhite,true);
 });

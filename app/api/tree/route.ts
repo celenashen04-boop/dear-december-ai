@@ -1,6 +1,6 @@
-import { letterStore } from '@/db';
+import { letterStore, simulationStore } from '@/db';
 import { emotions } from '@/app/lib/data';
-import { letterFeelings, photoFeeling, treeFeeling, treeVotes } from '@/app/lib/feelings';
+import { letterFeelings, photoFeeling, treeFeeling, treeVotes, votesFromCounts } from '@/app/lib/feelings';
 import { createHash, timingSafeEqual } from 'node:crypto';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
  *   - 1 vote for each feeling it carries (read from its words + photo when it was sent; a letter can have several), and
  *   - its photo's feeling (what most faces in the photo look like), if it has a photo with faces.
  * `counts` adds those votes up for the 4 LED feelings: joy (red), sadness (green), anger (blue), surprise (yellow).
- * `topWhite` is true when joy is more than half of the votes. */
+ * `topWhite` is true when joy + surprise are more than half of the votes. */
 function keyOk(request: Request) {
   const expected = process.env.TREE_API_KEY;
   if (!expected) return true;   // no key configured: open (local testing only)
@@ -33,8 +33,9 @@ export async function GET(request: Request) {
       const photo = l.photo ? photoFeeling(l.faces) : null;
       return { id: l.id, ornament: index, feeling, feelings: letterFeelings(l), photoFeeling: photo, color: emotion.color, pattern: emotion.pattern };
     });
-    const { counts, total, topWhite } = treeVotes(rows);   // same counting as the home page tree
-    return Response.json({ updatedAt: new Date().toISOString(), counts, total, topWhite, ornaments },
+    const simulation = await simulationStore.read();
+    const { counts, total, topWhite } = simulation.counts ? votesFromCounts(simulation.counts) : treeVotes(rows);   // same counting as the home page tree
+    return Response.json({ updatedAt: new Date().toISOString(), counts, total, topWhite, mode: simulation.counts ? 'simulation' : 'live', ornaments },
       { headers: { 'Cache-Control': 'no-store' } });
   } catch { return Response.json({ error: 'Tree data temporarily unavailable' }, { status: 503 }); }
 }
