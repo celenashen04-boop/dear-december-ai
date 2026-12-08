@@ -3,8 +3,8 @@
 // Yellow combines gratitude and surprise in words, and surprise in faces.
 // Keep the wire/API key "surprise" for compatibility with the ESP32.
 //   joy      red      happy faces
-//   sadness  green    sad and fearful faces
-//   anger    blue     angry and disgusted faces
+//   sadness  blue     sad and fearful faces
+//   anger    green     angry and disgusted faces
 //   surprise yellow   surprised faces
 // Neutral faces count for nothing.
 export const EXPRESSION_FEELING: Record<string, string> = {

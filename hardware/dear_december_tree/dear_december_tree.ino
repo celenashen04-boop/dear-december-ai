@@ -15,8 +15,8 @@
  * The website simulation overrides the same API counts until Back to live is pressed.
  *
  * Wiring (see hardware/feather-tree-wiring-current-board.html):
- *   LED 32 joy (red)   LED 27 sadness (green)
- *   LED 13 anger (blue)   LED 15 surprise (yellow)
+ *   LED 32 joy (red)   LED 13 sadness (blue)
+ *   LED 27 anger (green)   LED 15 surprise (yellow)
  *   Physical SCL header: GPIO 20 on Feather ESP32 V2; GPIO 22 on original HUZZAH32.
  *   Top star: R 33, G 14, B SCL/20. Verified with individual channel tests.
  *   Every LED channel needs its own series resistor.
@@ -108,7 +108,7 @@ bP6MvPJwNQzcmRk13NfIRmPVNnGuV/u3gm3c
 -----END CERTIFICATE-----
 )PEM";
 
-const int PIN_JOY = 32, PIN_SADNESS = 27, PIN_ANGER = 13, PIN_SURPRISE = 15;
+const int PIN_JOY = 32, PIN_SADNESS = 13, PIN_ANGER = 27, PIN_SURPRISE = 15;
 // Verified individually on the physical tree, 2026-12-07.
 const int TOP_R = 33, TOP_G = 14, TOP_B = SCL;
 const int GLOW = 12;    // faint glow so an ornament with 0 votes isn't fully dark

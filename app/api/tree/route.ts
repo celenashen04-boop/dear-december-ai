@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
  * Each of the latest 24 letters is one ornament. A letter counts toward the tree with:
  *   - 1 vote for each feeling it carries (read from its words + photo when it was sent; a letter can have several), and
  *   - its photo's feeling (what most faces in the photo look like), if it has a photo with faces.
- * `counts` adds those votes up for the 4 LED feelings: joy (red), sadness (green), anger (blue), surprise (yellow).
+ * `counts` adds those votes up for the 4 LED feelings: joy (red), sadness (blue), anger (green), surprise (yellow).
  * `topWhite` is true when joy + surprise are more than half of the votes. */
 function keyOk(request: Request) {
   const expected = process.env.TREE_API_KEY;

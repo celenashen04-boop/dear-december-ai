@@ -13,8 +13,8 @@ type Tree = {
   ornaments: { id: string; ornament: number; feeling: string; feelings?: string[]; photoFeeling: string | null; color: string }[];
 };
 const LEDS = [
-  { id: 'joy', pin: '32 · red' }, { id: 'sadness', pin: '27 · green' },
-  { id: 'anger', pin: '13 · blue' }, { id: 'surprise', pin: '15 · yellow' },
+  { id: 'joy', pin: '32 · red' }, { id: 'sadness', pin: '13 · blue' },
+  { id: 'anger', pin: '27 · green' }, { id: 'surprise', pin: '15 · yellow' },
 ];
 const KEY_STORE = 'dear-december-tree-key';
 const POLL_MS = 5000;

@@ -1,7 +1,7 @@
 export const emotions = [
   { id: 'joy', label: 'Joy', color: '#bf7460', pattern: 'bloom' },
-  { id: 'sadness', label: 'Sadness', color: '#7c8d68', pattern: 'slow-fade' },
-  { id: 'anger', label: 'Anger', color: '#738eaa', pattern: 'flicker' },
+  { id: 'sadness', label: 'Sadness', color: '#738eaa', pattern: 'slow-fade' },
+  { id: 'anger', label: 'Anger', color: '#7c8d68', pattern: 'flicker' },
   { id: 'surprise', label: 'Surprise', color: '#b99543', pattern: 'twinkle' },
   // Older feelings: kept so earlier letters still display. New letters only get the 4 above.
   { id: 'joyful', label: 'Joyful', color: '#bf7460', pattern: 'bloom' },

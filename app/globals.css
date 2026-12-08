@@ -134,3 +134,10 @@
 .simulation-reset{width:100%;padding:10px;border:1px solid #b2927b;border-radius:4px;color:#8d5b48;background:transparent;font:inherit;font-size:12px;cursor:pointer}.simulation-reset:disabled{opacity:.45;cursor:default}.emotion-simulator .simulation-help{font-size:10px}.emotion-simulator .simulation-status{font-size:10px;color:#62734e;min-height:30px}.simulation-status.has-error{color:#a34a39}
 .emotion-slider input:focus-visible,.simulation-reset:focus-visible{outline:2px solid #946a52;outline-offset:3px}
 @media(max-width:850px){.world-stage{grid-template-columns:1fr;max-width:620px}.emotion-simulator{width:100%;max-width:440px;justify-self:center;order:2}.globe-column{order:0}.world-tree{order:1}.emotion-simulator fieldset{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.emotion-simulator h2{font-size:26px}}
+/* Explicit tracks avoid per-accent dark native controls in Safari/WebKit. */
+.emotion-slider input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;height:28px;padding:0;border:0;border-radius:0}
+.emotion-slider input[type=range]::-webkit-slider-runnable-track{height:5px;background:#ded7c9;border:1px solid #c9beac;border-radius:10px}
+.emotion-slider input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border:0;border-radius:50%;background:var(--slider-color);box-shadow:0 0 0 2px #faf6ed}
+.emotion-slider input[type=range]::-moz-range-track{height:4px;background:#ded7c9;border:1px solid #c9beac;border-radius:10px}
+.emotion-slider input[type=range]::-moz-range-progress{height:4px;background:#ded7c9}
+.emotion-slider input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--slider-color);box-shadow:0 0 0 2px #faf6ed}
